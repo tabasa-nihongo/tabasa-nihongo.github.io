@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>しゅくだい Homework</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #fdf3e0;
+        --bg-soft: #fbeed3;
+        --card: #fffdf8;
+        --card-border: #ecd9b8;
+        --ink: #22304a;
+        --ink-soft: #5c6577;
+        --accent: #e4572e;
+        --accent-dark: #c7431f;
+        --accent-soft: #fdeadb;
+        --navy: #22304a;
+        --green: #3d9970;
+        --green-dark: #2f7d5b;
+        --green-soft: #e2f4ea;
+        --track: #f0dfbe;
+        --shadow: 0 2px 10px rgba(120, 84, 20, 0.08);
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic UI", sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+        min-height: 100vh;
+      }
+      .wrap { max-width: 680px; margin: 0 auto; padding: 28px 18px 56px; }
+
+      .page-head { text-align: center; margin-bottom: 20px; }
+      .page-head .kana-title { font-size: 2rem; font-weight: 800; letter-spacing: 0.04em; line-height: 1.25; }
+      .page-head .kana-title .en { color: var(--accent); }
+      .page-head .romaji { margin-top: 2px; font-size: 0.95rem; font-weight: 500; color: var(--ink-soft); letter-spacing: 0.06em; }
+      .page-head .lead { margin: 14px auto 0; font-size: 1.02rem; line-height: 1.65; color: var(--ink-soft); font-weight: 500; max-width: 520px; }
+      .page-head .lead strong { color: var(--ink); font-weight: 800; }
+
+      /* Name card */
+      .name-card {
+        background: var(--card); border: 2px solid var(--card-border); border-radius: 20px;
+        box-shadow: var(--shadow); padding: 18px 18px 16px; margin-bottom: 20px;
+      }
+      .name-card label { display: block; font-size: 1.05rem; font-weight: 800; line-height: 1.5; }
+      .name-card label .romaji { display: block; font-size: 0.88rem; font-weight: 500; color: var(--ink-soft); margin-top: 1px; }
+      .name-row { display: flex; gap: 10px; margin-top: 12px; }
+      .name-row input {
+        flex: 1; min-width: 0; font-family: inherit; font-size: 1.15rem; font-weight: 700; color: var(--ink);
+        background: var(--bg-soft); border: 2px solid var(--card-border); border-radius: 14px; padding: 12px 14px; min-height: 52px;
+      }
+      .name-row input::placeholder { color: var(--ink-soft); font-weight: 500; }
+      .name-row input:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+      .name-preview { margin: 10px 2px 0; font-size: 0.95rem; color: var(--ink-soft); font-weight: 500; line-height: 1.5; }
+      .name-preview strong { color: var(--accent-dark); font-weight: 800; }
+
+      /* Section heading */
+      .section-head { margin: 24px 2px 12px; }
+      .section-head h2 { margin: 0; font-size: 1.35rem; font-weight: 800; line-height: 1.45; }
+      .section-head p { margin: 3px 0 0; font-size: 0.92rem; color: var(--ink-soft); font-weight: 500; line-height: 1.55; }
+
+      /* Lesson picker */
+      .lesson-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .lesson-btn {
+        font-family: inherit; text-align: left; cursor: pointer;
+        background: var(--card); border: 2px solid var(--card-border); border-radius: 20px;
+        box-shadow: var(--shadow); padding: 16px 16px 14px; min-height: 118px;
+        display: flex; flex-direction: column; gap: 2px; color: var(--ink);
+      }
+      .lesson-btn:active { transform: scale(0.99); }
+      .lesson-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+      .lesson-btn.selected { border-color: var(--accent); background: var(--accent-soft); }
+      .lesson-btn .l-num { font-size: 0.82rem; font-weight: 800; letter-spacing: 0.06em; color: var(--accent); }
+      .lesson-btn .l-title { font-size: 1.22rem; font-weight: 800; line-height: 1.4; word-break: break-word; }
+      .lesson-btn .l-romaji { font-size: 0.86rem; font-weight: 500; color: var(--ink-soft); line-height: 1.45; word-break: break-word; }
+      .lesson-btn .l-progress { margin-top: auto; padding-top: 8px; font-size: 0.84rem; font-weight: 800; color: var(--green-dark); }
+      .lesson-btn .l-progress.not-started { color: var(--ink-soft); font-weight: 500; }
+      .lesson-btn .l-progress.all-done { color: var(--green-dark); }
+
+      /* Homework header */
+      .back-btn {
+        font-family: inherit; cursor: pointer; background: none; border: none; padding: 10px 6px; min-height: 44px;
+        font-size: 0.98rem; font-weight: 800; color: var(--accent-dark); text-decoration: underline; text-underline-offset: 3px;
+      }
+      .hw-head {
+        background: var(--card); border: 2px solid var(--card-border); border-radius: 24px;
+        box-shadow: var(--shadow); padding: 24px 24px 20px; margin-bottom: 18px;
+      }
+      .hw-head h1 { margin: 0; font-size: 1.7rem; font-weight: 800; line-height: 1.4; word-break: break-word; }
+      .hw-head .sub { margin: 4px 0 0; color: var(--ink-soft); font-size: 0.98rem; font-weight: 500; }
+      .lesson-box { margin-top: 16px; background: var(--bg-soft); border-radius: 16px; padding: 14px 16px; }
+      .lesson-box .label { font-size: 0.82rem; font-weight: 700; letter-spacing: 0.08em; color: var(--accent); margin: 0 0 4px; }
+      .lesson-box .lesson-title { font-size: 1.25rem; font-weight: 800; line-height: 1.45; margin: 0; word-break: break-word; }
+      .lesson-box .lesson-romaji { margin: 2px 0 0; font-size: 0.92rem; color: var(--ink-soft); font-weight: 500; }
+
+      /* Progress */
+      .progress-area { margin: 20px 2px 14px; }
+      .progress-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+      .progress-row .p-label { font-size: 1.05rem; font-weight: 800; }
+      .progress-row .p-label .romaji-small { color: var(--ink-soft); font-weight: 500; font-size: 0.88rem; margin-left: 6px; }
+      .progress-row .p-count { font-size: 1.3rem; font-weight: 800; color: var(--accent); white-space: nowrap; }
+      .progress-row .p-count .p-total { color: var(--ink-soft); font-size: 1rem; }
+      .progress-track { height: 16px; border-radius: 999px; background: var(--track); overflow: hidden; }
+      .progress-fill { height: 100%; width: 0%; background: var(--green); border-radius: 999px; transition: width 0.45s ease; }
+
+      /* Celebration */
+      .celebration {
+        display: none; position: relative; overflow: hidden;
+        background: var(--green-soft); border: 2px solid var(--green); border-radius: 24px;
+        padding: 26px 22px; text-align: center; margin-bottom: 18px;
+      }
+      .celebration.show { display: block; }
+      .celebration .big { font-size: 1.8rem; font-weight: 800; margin: 0 0 4px; }
+      .celebration .romaji { margin: 0 0 6px; color: var(--ink-soft); font-weight: 500; }
+      .celebration .en { margin: 0; font-size: 1.05rem; font-weight: 700; }
+      .confetti-piece { position: absolute; top: -14px; width: 9px; height: 14px; border-radius: 2px; animation: fall 2.6s ease-in forwards; pointer-events: none; }
+      @keyframes fall { to { transform: translateY(340px) rotate(560deg); opacity: 0.15; } }
+      @media (prefers-reduced-motion: reduce) {
+        .confetti-piece { animation: none; display: none; }
+        .progress-fill { transition: none; }
+      }
+
+      /* Task list */
+      .task-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+      .task-item { background: var(--card); border: 2px solid var(--card-border); border-radius: 20px; box-shadow: var(--shadow); transition: border-color 0.2s ease, background 0.2s ease; }
+      .task-item.done { border-color: var(--green); background: var(--green-soft); }
+      .task-item label { display: flex; align-items: flex-start; gap: 14px; padding: 18px 18px; cursor: pointer; min-height: 64px; }
+      .task-item input[type="checkbox"] {
+        appearance: none; -webkit-appearance: none; flex: none; width: 40px; height: 40px; margin: 2px 0 0;
+        border: 3px solid var(--card-border); border-radius: 12px; background: var(--card); cursor: pointer; position: relative;
+        transition: background 0.15s ease, border-color 0.15s ease;
+      }
+      .task-item input[type="checkbox"]:checked { background: var(--green); border-color: var(--green); }
+      .task-item input[type="checkbox"]:checked::after {
+        content: ""; position: absolute; left: 12px; top: 5px; width: 10px; height: 19px;
+        border: solid #fff; border-width: 0 5px 5px 0; transform: rotate(42deg); border-radius: 2px;
+      }
+      .task-item input[type="checkbox"]:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+      .task-num {
+        flex: none; font-size: 0.85rem; font-weight: 800; color: var(--accent); background: var(--accent-soft);
+        border-radius: 999px; min-width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; margin-top: 4px; padding: 0 6px;
+      }
+      .task-item.done .task-num { background: var(--green); color: #fff; }
+      .task-body { flex: 1; min-width: 0; padding-top: 2px; }
+      .task-text { display: block; font-size: 1.16rem; font-weight: 700; line-height: 1.6; word-break: break-word; }
+      .task-romaji { display: block; font-size: 0.94rem; font-weight: 500; color: var(--ink-soft); line-height: 1.55; margin-top: 4px; word-break: break-word; }
+      .task-en { display: block; font-size: 0.96rem; font-weight: 500; line-height: 1.55; margin-top: 3px; word-break: break-word; }
+      .task-item.done .task-text { color: var(--ink-soft); text-decoration: line-through; text-decoration-thickness: 2px; }
+
+      .fcards-btn {
+        display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 22px;
+        background: var(--navy); color: #fff; text-decoration: none; border-radius: 999px; padding: 16px 22px;
+        font-size: 1.15rem; font-weight: 800; line-height: 1.4; text-align: center; min-height: 56px;
+      }
+      .fcards-btn .romaji { display: block; font-size: 0.82rem; font-weight: 500; opacity: 0.85; }
+      .fcards-btn:active { transform: scale(0.99); }
+      .reset-row { text-align: center; margin-top: 18px; }
+      .reset-btn {
+        background: none; border: none; cursor: pointer; font-family: inherit; font-size: 0.92rem; font-weight: 700;
+        color: var(--ink-soft); text-decoration: underline; text-underline-offset: 3px; padding: 10px 14px; min-height: 44px;
+      }
+      .foot-note { text-align: center; color: var(--ink-soft); font-size: 0.88rem; margin-top: 30px; line-height: 1.6; }
+
+      @media (max-width: 480px) {
+        .wrap { padding: 22px 14px 48px; }
+        .page-head .kana-title { font-size: 1.7rem; }
+        .hw-head h1 { font-size: 1.45rem; }
+        .task-text { font-size: 1.08rem; }
+        .celebration .big { font-size: 1.55rem; }
+        .lesson-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+        .lesson-btn { padding: 14px 13px 12px; min-height: 112px; }
+        .lesson-btn .l-title { font-size: 1.1rem; }
+      }
+      @media (max-width: 360px) {
+        .lesson-grid { grid-template-columns: 1fr; }
+        .lesson-btn { min-height: 0; }
+      }
+    </style>
+    <style>
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #221a11; --bg-soft: #2d2317; --card: #2f2517; --card-border: #5a4830;
+          --ink: #f8eedb; --ink-soft: #cdbfa5; --accent: #ff8a5c; --accent-dark: #ffb08c;
+          --accent-soft: #4a2c1c; --navy: #f0dfbe; --green: #5cc48d; --green-dark: #7fd6a8;
+          --green-soft: #1e3a2a; --track: #453723; --shadow: 0 2px 10px rgba(0,0,0,0.35);
+        }
+        .fcards-btn { color: #2a1f10; }
+        .task-item input[type="checkbox"]:checked::after { border-color: #14231a; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="page-head">
+        <div class="kana-title">しゅくだい <span class="en">Homework</span></div>
+        <div class="romaji">shukudai</div>
+        <p class="lead"><strong>か（レッスン）を えらんでね。</strong><br />Erabu = choose your lesson, then do the homework for that lesson.</p>
+      </header>
+
+      <section class="name-card" aria-label="Your name">
+        <label for="nameInput">
+          あなたの なまえ
+          <span class="romaji">Anata no namae — Your name</span>
+        </label>
+        <div class="name-row">
+          <input id="nameInput" type="text" autocomplete="name" placeholder="れい：Aiko / Emma" />
+        </div>
+        <p class="name-preview" id="namePreview">なまえを いれると、みだしが かわります。<br />Type your name and the title will change.</p>
+      </section>
+
+      <!-- Lesson picker -->
+      <section id="pickerView">
+        <div class="section-head">
+          <h2>どの か の しゅくだい？</h2>
+          <p>Dono ka no shukudai? — Which lesson's homework?</p>
+        </div>
+        <div class="lesson-grid" id="lessonGrid"></div>
+        <p class="foot-note">ボタンを おすと、その か の しゅくだいが でます。<br />Tap a lesson to see its homework.</p>
+      </section>
+
+      <!-- Homework view -->
+      <main id="hwView" hidden>
+        <button type="button" class="back-btn" id="backBtn">← かを えらびなおす — Choose another lesson</button>
+
+        <section class="hw-head">
+          <h1 id="hwTitle">しゅくだい</h1>
+          <p class="sub">anata no shukudai — Your homework</p>
+          <div class="lesson-box">
+            <p class="label">レッスン — LESSON</p>
+            <p class="lesson-title" id="lessonTitle"></p>
+            <p class="lesson-romaji" id="lessonRomaji"></p>
+          </div>
+        </section>
+
+        <div id="celebration" class="celebration" role="status">
+          <p class="big">ぜんぶ できた！</p>
+          <p class="romaji">Zenbu dekita!</p>
+          <p class="en">You finished all your homework. Great job!</p>
+        </div>
+
+        <div class="progress-area">
+          <div class="progress-row">
+            <span class="p-label">できた<span class="romaji-small">dekita — done</span></span>
+            <span class="p-count"><span id="doneCount">0</span><span class="p-total"> / <span id="totalCount">0</span></span></span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        </div>
+
+        <ul class="task-list" id="taskList"></ul>
+
+        <a id="fcardsBtn" class="fcards-btn" href="https://tabasa-nihongo.github.io/flashcards/" target="_blank" rel="noopener">
+          <span>
+            フラッシュカードで れんしゅう
+            <span class="romaji">Furasshukādo de renshū — Practice with flashcards</span>
+          </span>
+        </a>
+
+        <div class="reset-row">
+          <button type="button" class="reset-btn" id="resetBtn">この か の チェックを ぜんぶ けす — Clear checks for this lesson</button>
+        </div>
+
+        <p class="foot-note">できた タスクに チェックを いれてね。<br />Put a check on each task when you finish it.</p>
+      </main>
+    </div>
+
+    <script>
+      (function () {
+        var FCARDS_URL = "https://tabasa-nihongo.github.io/flashcards/";
+
+        var LESSONS = [
+          {
+            n: 1, title: "自己紹介", romaji: "Jikoshōkai — Self-introduction",
+            tasks: [
+              { jp: "だい1かの たんごを ふくしゅうする（なまえ・くに・しごと・ねんれい）", romaji: "Dai-ikka no tango o fukushū suru (namae, kuni, shigoto, nenrei)", en: "Review Lesson 1 words: name, country, job and age." },
+              { jp: "フラッシュカードで だい1かの たんごを れんしゅうする", romaji: "Furasshukādo de dai-ikka no tango o renshū suru", en: "Practice Lesson 1 words with flashcards. Use the button below." },
+              { jp: "じこしょうかいを かく：なまえ、くに、しごと、なんさいかを 3つの ぶんで かく。おおきな こえで よむ", romaji: "Jikoshōkai o kaku: namae, kuni, shigoto, nansai ka o mittsu no bun de kaku. Ōkina koe de yomu", en: "Write a self-introduction in 3 sentences — name, country, job and age. Then read it aloud." },
+              { jp: "ひらがなを かく れんしゅう：あ〜んを ノートに 3かい かく", romaji: "Hiragana o kaku renshū: a–n o nōto ni sankai kaku", en: "Hiragana writing practice: write あ to ん three times in your notebook." }
+            ]
+          },
+          {
+            n: 2, title: "買い物", romaji: "Kaimono — Shopping",
+            tasks: [
+              { jp: "だい2かの たんごを ふくしゅうする（もの・ねだん・これ／それ／あれ）", romaji: "Dai-nika no tango o fukushū suru (mono, nedan, kore / sore / are)", en: "Review Lesson 2 words: things, prices, and kore / sore / are." },
+              { jp: "フラッシュカードで だい2かの たんごを れんしゅうする", romaji: "Furasshukādo de dai-nika no tango o renshū suru", en: "Practice Lesson 2 words with flashcards. Use the button below." },
+              { jp: "かいもの リストを かく：ほしい ものを 3つ かいて、ねだんも かく", romaji: "Kaimono risuto o kaku: hoshii mono o mittsu kaite, nedan mo kaku", en: "Write a shopping list: 3 things you want, with their prices." },
+              { jp: "カタカナを かく れんしゅう：ア〜ンを ノートに 3かい かく", romaji: "Katakana o kaku renshū: a–n o nōto ni sankai kaku", en: "Katakana writing practice: write ア to ン three times in your notebook." }
+            ]
+          },
+          {
+            n: 3, title: "デートの約束", romaji: "Dēto no yakusoku — Making a date plan",
+            tasks: [
+              { jp: "だい3かの たんごを ふくしゅうする（どうし・じかん・ばしょ）", romaji: "Dai-sanka no tango o fukushū suru (dōshi, jikan, basho)", en: "Review Lesson 3 words: verbs, times and places." },
+              { jp: "フラッシュカードで だい3かの たんごを れんしゅうする", romaji: "Furasshukādo de dai-sanka no tango o renshū suru", en: "Practice Lesson 3 words with flashcards. Use the button below." },
+              { jp: "ともだちを さそう メッセージを かく：いつ、どこで、なんじに あうか かく", romaji: "Tomodachi o sasou messēji o kaku: itsu, doko de, nanji ni au ka kaku", en: "Write a message inviting a friend: when, where, and what time you will meet." },
+              { jp: "「〜ませんか」と「〜ましょう」を つかって 3つの ぶんを つくる", romaji: "“~masen ka” to “~mashō” o tsukatte mittsu no bun o tsukuru", en: "Make 3 sentences using 〜ませんか and 〜ましょう (inviting and suggesting)." }
+            ]
+          },
+          {
+            n: 4, title: "初めてのデート", romaji: "Hajimete no dēto — First date",
+            tasks: [
+              { jp: "だい4かの たんごを ふくしゅうする（いく／くる・かこ の ことば）", romaji: "Dai-yonka no tango o fukushū suru (iku / kuru, kako no kotoba)", en: "Review Lesson 4 words: going/coming and past-time words." },
+              { jp: "フラッシュカードで だい4かの たんごを れんしゅうする", romaji: "Furasshukādo de dai-yonka no tango o renshū suru", en: "Practice Lesson 4 words with flashcards. Use the button below." },
+              { jp: "はじめての デートや、でかけた ことを 3つの ぶんで かく。かこけいを つかう", romaji: "Hajimete no dēto ya, dekaketa koto o mittsu no bun de kaku. Kakokei o tsukau", en: "Write 3 sentences about a first date or a day out. Use the past tense." },
+              { jp: "かこけいを つかって 3つの ぶんを つくる：きのう した ことを かく", romaji: "Kakokei o tsukatte mittsu no bun o tsukuru: kinō shita koto o kaku", en: "Make 3 sentences in the past tense about what you did yesterday." }
+            ]
+          },
+          {
+            n: 5, title: "沖縄旅行", romaji: "Okinawa ryokō — Trip to Okinawa",
+            tasks: [
+              { jp: "だい5かの たんごを ふくしゅうする（けいようし・てんき・うみ）", romaji: "Dai-goka no tango o fukushū suru (keiyōshi, tenki, umi)", en: "Review Lesson 5 words: adjectives, weather and the sea." },
+              { jp: "フラッシュカードで だい5かの たんごを れんしゅうする", romaji: "Furasshukādo de dai-goka no tango o renshū suru", en: "Practice Lesson 5 words with flashcards. Use the button below." },
+              { jp: "おきなわ りょこうの プランを かく：いきたい ところと たべたい ものを 3つの ぶんで かく", romaji: "Okinawa ryokō no puran o kaku: ikitai tokoro to tabetai mono o mittsu no bun de kaku", en: "Write an Okinawa trip plan in 3 sentences: places you want to go and food you want to eat." },
+              { jp: "けいようしを つかって 3つの ぶんを つくる（てんき、うみ、たべもの）", romaji: "Keiyōshi o tsukatte mittsu no bun o tsukuru (tenki, umi, tabemono)", en: "Make 3 sentences using adjectives — about the weather, the sea, and food." }
+            ]
+          },
+          {
+            n: 6, title: "ロバートの一日", romaji: "Robāto no ichinichi — Robert's day",
+            tasks: [
+              { jp: "だい6かの たんごを ふくしゅうする（まいにちの どうし）", romaji: "Dai-rokka no tango o fukushū suru (mainichi no dōshi)", en: "Review Lesson 6 words: everyday verbs." },
+              { jp: "フラッシュカードで だい6かの たんごを れんしゅうする", romaji: "Furasshukādo de dai-rokka no tango o renshū suru", en: "Practice Lesson 6 words with flashcards. Use the button below." },
+              { jp: "あなたの いちにちを かく：あさ、ひる、よるに することを じゅんばんに かく", romaji: "Anata no ichinichi o kaku: asa, hiru, yoru ni suru koto o junban ni kaku", en: "Write about your day: what you do in the morning, afternoon and night, in order." },
+              { jp: "てけいを つかって 3つの ぶんを つくる（「〜てください」「〜ても いいです」）", romaji: "Te-kei o tsukatte mittsu no bun o tsukuru (“~te kudasai”, “~te mo ii desu”)", en: "Make 3 sentences with the te-form: 〜てください and 〜ても いいです." }
+            ]
+          },
+          {
+            n: 7, title: "家族の写真", romaji: "Kazoku no shashin — Family photo",
+            tasks: [
+              { jp: "だい7かの たんごを ふくしゅうする（かぞく・ひとの ようす）", romaji: "Dai-nanaka no tango o fukushū suru (kazoku, hito no yōsu)", en: "Review Lesson 7 words: family and describing people." },
+              { jp: "フラッシュカードで だい7かの たんごを れんしゅうする", romaji: "Furasshukādo de dai-nanaka no tango o renshū suru", en: "Practice Lesson 7 words with flashcards. Use the button below." },
+              { jp: "かぞくの しゃしんを えらんで、かぞくを しょうかいする ぶんを 3つ かく。おおきな こえでも はなす", romaji: "Kazoku no shashin o erande, kazoku o shōkai suru bun o mittsu kaku. Ōkina koe de mo hanasu", en: "Pick a family photo and write 3 sentences introducing your family. Say them aloud too." },
+              { jp: "「〜ています」を つかって 3つの ぶんを つくる（かぞくの ひとが している こと）", romaji: "“~te imasu” o tsukatte mittsu no bun o tsukuru (kazoku no hito ga shite iru koto)", en: "Make 3 sentences with 〜ています about what your family members are doing / wear / live." }
+            ]
+          },
+          {
+            n: 8, title: "バーベキュー", romaji: "Bābekyū — Barbecue",
+            tasks: [
+              { jp: "だい8かの たんごを ふくしゅうする（たべもの・のみもの）", romaji: "Dai-hachika no tango o fukushū suru (tabemono, nomimono)", en: "Review Lesson 8 words: food and drinks." },
+              { jp: "フラッシュカードで だい8かの たんごを れんしゅうする", romaji: "Furasshukādo de dai-hachika no tango o renshū suru", en: "Practice Lesson 8 words with flashcards. Use the button below." },
+              { jp: "バーベキューに さそう ぶんを かく／はなす：いつ、どこで、なにを たべるか", romaji: "Bābekyū ni sasou bun o kaku / hanasu: itsu, doko de, nani o taberu ka", en: "Write and say an invitation to a barbecue: when, where, and what you will eat." },
+              { jp: "みじかい かたち（ショートフォーム）を つかって 3つの ぶんを つくる", romaji: "Mijikai katachi (shōto fōmu) o tsukatte mittsu no bun o tsukuru", en: "Make 3 sentences using short forms (casual speech)." }
+            ]
+          },
+          {
+            n: 9, title: "歌舞伎", romaji: "Kabuki — Kabuki theatre",
+            tasks: [
+              { jp: "だい9かの たんごを ふくしゅうする（いろ・ぶたい・かこ の ことば）", romaji: "Dai-kyūka no tango o fukushū suru (iro, butai, kako no kotoba)", en: "Review Lesson 9 words: colors, the stage, and past-time words." },
+              { jp: "フラッシュカードで だい9かの たんごを れんしゅうする", romaji: "Furasshukādo de dai-kyūka no tango o renshū suru", en: "Practice Lesson 9 words with flashcards. Use the button below." },
+              { jp: "かぶきや えいがを みた かんそうを 3つの ぶんで かく", romaji: "Kabuki ya eiga o mita kansō o mittsu no bun de kaku", en: "Write your impressions of kabuki or a film you saw, in 3 sentences." },
+              { jp: "かこ の みじかい かたちを つかって 3つの ぶんを つくる", romaji: "Kako no mijikai katachi o tsukatte mittsu no bun o tsukuru", en: "Make 3 sentences using the past short form." }
+            ]
+          },
+          {
+            n: 10, title: "冬休みの計画", romaji: "Fuyuyasumi no keikaku — Winter vacation plans",
+            tasks: [
+              { jp: "だい10かの たんごを ふくしゅうする（きせつ・りょこう・くらべる ことば）", romaji: "Dai-jukka no tango o fukushū suru (kisetsu, ryokō, kuraberu kotoba)", en: "Review Lesson 10 words: seasons, travel, and comparing words." },
+              { jp: "フラッシュカードで だい10かの たんごを れんしゅうする", romaji: "Furasshukādo de dai-jukka no tango o renshū suru", en: "Practice Lesson 10 words with flashcards. Use the button below." },
+              { jp: "ふゆやすみの けいかくを かく：いきたい ところと したい ことを 3つの ぶんで かく", romaji: "Fuyuyasumi no keikaku o kaku: ikitai tokoro to shitai koto o mittsu no bun de kaku", en: "Write your winter vacation plan in 3 sentences: where you want to go and what you want to do." },
+              { jp: "くらべる ぶんを 3つ つくる（「〜より」「いちばん」を つかう）", romaji: "Kuraberu bun o mittsu tsukuru (“~yori”, “ichiban” o tsukau)", en: "Make 3 comparison sentences using 〜より and いちばん." }
+            ]
+          },
+          {
+            n: 11, title: "休みの後", romaji: "Yasumi no ato — After the vacation",
+            tasks: [
+              { jp: "だい11かの たんごを ふくしゅうする（ねがい・けいけん の ことば）", romaji: "Dai-jūikka no tango o fukushū suru (negai, keiken no kotoba)", en: "Review Lesson 11 words: wishes and experiences." },
+              { jp: "フラッシュカードで だい11かの たんごを れんしゅうする", romaji: "Furasshukādo de dai-jūikka no tango o renshū suru", en: "Practice Lesson 11 words with flashcards. Use the button below." },
+              { jp: "やすみの あとに したい ことを 3つの ぶんで かく。つぎの レッスンで はなす れんしゅうも する", romaji: "Yasumi no ato ni shitai koto o mittsu no bun de kaku. Tsugi no ressun de hanasu renshū mo suru", en: "Write 3 sentences about what you want to do after the vacation, and practice saying them for the next lesson." },
+              { jp: "「〜たい」と「〜たり〜たり」を つかって 3つの ぶんを つくる", romaji: "“~tai” to “~tari ~tari” o tsukatte mittsu no bun o tsukuru", en: "Make 3 sentences using 〜たい and 〜たり〜たり." }
+            ]
+          },
+          {
+            n: 12, title: "病気", romaji: "Byōki — Being sick",
+            tasks: [
+              { jp: "だい12かの たんごを ふくしゅうする（からだ・びょうき）", romaji: "Dai-jūnika no tango o fukushū suru (karada, byōki)", en: "Review Lesson 12 words: the body and illness." },
+              { jp: "フラッシュカードで だい12かの たんごを れんしゅうする", romaji: "Furasshukādo de dai-jūnika no tango o renshū suru", en: "Practice Lesson 12 words with flashcards. Use the button below." },
+              { jp: "たいちょうが わるい ときの ことを かく：どこが いたいか、どう したいかを 3つの ぶんで かく", romaji: "Taichō ga warui toki no koto o kaku: doko ga itai ka, dō shitai ka o mittsu no bun de kaku", en: "Write about feeling sick in 3 sentences: where it hurts and what you want to do." },
+              { jp: "「〜すぎます」と「〜んです」を つかって 3つの ぶんを つくる", romaji: "“~sugimasu” to “~n desu” o tsukatte mittsu no bun o tsukuru", en: "Make 3 sentences using 〜すぎます and 〜んです." }
+            ]
+          }
+        ];
+
+        var NAME_KEY = "shukudai-student-name-v2";
+        function checksKey(n) { return "shukudai-checks-v2-lesson-" + n; }
+
+        function loadName() {
+          try { return (window.localStorage.getItem(NAME_KEY) || "").trim(); } catch (e) { return ""; }
+        }
+        function saveName(v) {
+          try { window.localStorage.setItem(NAME_KEY, v); } catch (e) {}
+        }
+        function loadChecks(n, total) {
+          var arr = [];
+          try {
+            var saved = window.localStorage.getItem(checksKey(n));
+            if (saved) { var p = JSON.parse(saved); if (Array.isArray(p)) arr = p; }
+          } catch (e) {}
+          var out = [];
+          for (var i = 0; i < total; i++) out.push(!!arr[i]);
+          return out;
+        }
+        function saveChecks(n, arr) {
+          try { window.localStorage.setItem(checksKey(n), JSON.stringify(arr)); } catch (e) {}
+        }
+
+        var nameInput = document.getElementById("nameInput");
+        var namePreview = document.getElementById("namePreview");
+        var pickerView = document.getElementById("pickerView");
+        var hwView = document.getElementById("hwView");
+        var lessonGrid = document.getElementById("lessonGrid");
+        var hwTitle = document.getElementById("hwTitle");
+        var lessonTitleEl = document.getElementById("lessonTitle");
+        var lessonRomajiEl = document.getElementById("lessonRomaji");
+        var taskList = document.getElementById("taskList");
+        var doneCountEl = document.getElementById("doneCount");
+        var totalCountEl = document.getElementById("totalCount");
+        var fillEl = document.getElementById("progressFill");
+        var celebrationEl = document.getElementById("celebration");
+
+        var currentLesson = null;
+        var currentChecks = [];
+        var currentCheckboxes = [];
+        var wasComplete = false;
+
+        function studentName() { return (nameInput.value || "").trim(); }
+
+        function refreshNamePreview() {
+          var name = studentName();
+          if (name) {
+            namePreview.innerHTML = "";
+            var strong = document.createElement("strong");
+            strong.textContent = name + "さんの しゅくだい";
+            namePreview.appendChild(strong);
+            namePreview.appendChild(document.createTextNode(" になります。"));
+            namePreview.appendChild(document.createElement("br"));
+            namePreview.appendChild(document.createTextNode("Your homework title will be “" + name + "’s homework.”"));
+          } else {
+            namePreview.innerHTML = "なまえを いれると、みだしが かわります。<br />Type your name and the title will change.";
+          }
+          if (currentLesson) updateTitle();
+        }
+        function updateTitle() {
+          var name = studentName();
+          hwTitle.textContent = name ? name + "さんの しゅくだい" : "しゅくだい";
+          document.title = name ? name + "さんの しゅくだい Homework" : "しゅくだい Homework";
+        }
+
+        nameInput.value = loadName();
+        nameInput.addEventListener("input", function () {
+          saveName(nameInput.value);
+          refreshNamePreview();
+          buildPicker();
+        });
+
+        // ---- Lesson picker ----
+        function buildPicker() {
+          lessonGrid.innerHTML = "";
+          LESSONS.forEach(function (lesson) {
+            var checks = loadChecks(lesson.n, lesson.tasks.length);
+            var done = checks.filter(Boolean).length;
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "lesson-btn" + (currentLesson && currentLesson.n === lesson.n ? " selected" : "");
+            btn.setAttribute("aria-label", "第" + lesson.n + "課 " + lesson.title);
+
+            var num = document.createElement("span");
+            num.className = "l-num";
+            num.textContent = "だい" + lesson.n + "か — LESSON " + lesson.n;
+
+            var title = document.createElement("span");
+            title.className = "l-title";
+            title.textContent = lesson.n + "　" + lesson.title;
+
+            var romaji = document.createElement("span");
+            romaji.className = "l-romaji";
+            romaji.textContent = lesson.romaji;
+
+            var prog = document.createElement("span");
+            if (done === lesson.tasks.length && lesson.tasks.length > 0) {
+              prog.className = "l-progress all-done";
+              prog.textContent = "✓ ぜんぶ できた！ " + done + " / " + lesson.tasks.length;
+            } else if (done > 0) {
+              prog.className = "l-progress";
+              prog.textContent = "できた " + done + " / " + lesson.tasks.length;
+            } else {
+              prog.className = "l-progress not-started";
+              prog.textContent = "しゅくだい " + lesson.tasks.length + "つ";
+            }
+
+            btn.appendChild(num);
+            btn.appendChild(title);
+            btn.appendChild(romaji);
+            btn.appendChild(prog);
+            btn.addEventListener("click", function () { openLesson(lesson); });
+            lessonGrid.appendChild(btn);
+          });
+        }
+
+        // ---- Homework view ----
+        function launchConfetti() {
+          var colors = ["#e4572e", "#3d9970", "#f2b134", "#4a7ddb", "#e86a92"];
+          for (var i = 0; i < 26; i++) {
+            var piece = document.createElement("span");
+            piece.className = "confetti-piece";
+            piece.style.left = (Math.random() * 96 + 2) + "%";
+            piece.style.background = colors[i % colors.length];
+            piece.style.animationDelay = (Math.random() * 0.7) + "s";
+            piece.style.transform = "rotate(" + (Math.random() * 180) + "deg)";
+            celebrationEl.appendChild(piece);
+          }
+          window.setTimeout(function () {
+            var pieces = celebrationEl.querySelectorAll(".confetti-piece");
+            for (var j = 0; j < pieces.length; j++) pieces[j].remove();
+          }, 4200);
+        }
+
+        function updateProgress() {
+          if (!currentLesson) return;
+          var total = currentLesson.tasks.length;
+          var done = 0;
+          for (var i = 0; i < total; i++) if (currentChecks[i]) done++;
+          doneCountEl.textContent = String(done);
+          totalCountEl.textContent = String(total);
+          fillEl.style.width = (total ? (done / total) * 100 : 0) + "%";
+          var complete = done === total && total > 0;
+          celebrationEl.classList.toggle("show", complete);
+          if (complete && !wasComplete) launchConfetti();
+          wasComplete = complete;
+        }
+
+        function openLesson(lesson) {
+          currentLesson = lesson;
+          currentChecks = loadChecks(lesson.n, lesson.tasks.length);
+          wasComplete = false;
+
+          updateTitle();
+          lessonTitleEl.textContent = "第" + lesson.n + "課　" + lesson.title;
+          lessonRomajiEl.textContent = lesson.romaji;
+
+          taskList.innerHTML = "";
+          currentCheckboxes = [];
+
+          lesson.tasks.forEach(function (task, idx) {
+            var li = document.createElement("li");
+            li.className = "task-item" + (currentChecks[idx] ? " done" : "");
+
+            var label = document.createElement("label");
+
+            var cb = document.createElement("input");
+            cb.type = "checkbox";
+            cb.checked = !!currentChecks[idx];
+            cb.setAttribute("aria-label", "タスク " + (idx + 1));
+
+            var num = document.createElement("span");
+            num.className = "task-num";
+            num.textContent = String(idx + 1);
+
+            var body = document.createElement("span");
+            body.className = "task-body";
+
+            var jp = document.createElement("span");
+            jp.className = "task-text";
+            jp.textContent = task.jp;
+
+            var romaji = document.createElement("span");
+            romaji.className = "task-romaji";
+            romaji.textContent = task.romaji;
+
+            var en = document.createElement("span");
+            en.className = "task-en";
+            en.textContent = task.en;
+
+            body.appendChild(jp);
+            body.appendChild(romaji);
+            body.appendChild(en);
+
+            label.appendChild(cb);
+            label.appendChild(num);
+            label.appendChild(body);
+            li.appendChild(label);
+            taskList.appendChild(li);
+            currentCheckboxes.push(cb);
+
+            cb.addEventListener("change", function () {
+              currentChecks[idx] = cb.checked;
+              li.classList.toggle("done", cb.checked);
+              saveChecks(lesson.n, currentChecks);
+              updateProgress();
+              buildPicker();
+            });
+          });
+
+          document.getElementById("fcardsBtn").href = FCARDS_URL;
+
+          pickerView.hidden = true;
+          hwView.hidden = false;
+          buildPicker();
+          updateProgress();
+          // If already complete on open, show celebration without re-firing confetti loop
+          wasComplete = currentChecks.every(Boolean) && currentChecks.length > 0;
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        document.getElementById("backBtn").addEventListener("click", function () {
+          hwView.hidden = true;
+          pickerView.hidden = false;
+          currentLesson = null;
+          buildPicker();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+
+        document.getElementById("resetBtn").addEventListener("click", function () {
+          if (!currentLesson) return;
+          currentChecks = currentLesson.tasks.map(function () { return false; });
+          currentCheckboxes.forEach(function (cb) { cb.checked = false; });
+          var items = taskList.querySelectorAll(".task-item");
+          for (var i = 0; i < items.length; i++) items[i].classList.remove("done");
+          saveChecks(currentLesson.n, currentChecks);
+          wasComplete = false;
+          updateProgress();
+          buildPicker();
+        });
+
+        refreshNamePreview();
+        buildPicker();
+      })();
+    </script>
+  </body>
+</html>
