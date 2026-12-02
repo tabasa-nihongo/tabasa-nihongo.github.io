@@ -35,6 +35,13 @@
   .grid button.known { border-color: #7fb069; background: #eef6ea; }
   .grid button.learning { border-color: #e0a458; background: #fdf3e3; }
   .empty { text-align: center; color: #8a7f72; padding: 30px 0; }
+  .pick { text-align: center; font-size: 16px; color: #6b5f52; margin: 10px 0 14px; }
+  .lesson { display: block; width: 100%; background: #fff; border: 2px solid #f0e2d0; border-radius: 16px; padding: 16px 18px; margin-bottom: 10px; cursor: pointer; font-family: inherit; text-align: left; box-shadow: 0 3px 10px rgba(120, 84, 40, .06); }
+  .lesson .d { font-size: 19px; font-weight: 700; color: #33302b; }
+  .lesson .c { font-size: 13px; color: #8a7f72; margin-top: 4px; }
+  .backrow { margin-bottom: 12px; }
+  .backrow button { background: none; border: none; color: #b3402a; font-size: 14px; cursor: pointer; font-family: inherit; padding: 4px 0; }
+  .lessonname { text-align: center; font-size: 14px; color: #a35b1d; margin-bottom: 10px; }
 </style>
 </head>
 <body>
@@ -44,13 +51,35 @@
   <div id="app"></div>
 </div>
 <script>
-  var WORDS = [{"en": "The four seasons", "jp": "四季", "reading": "しき"}, {"en": "Season", "jp": "季節", "reading": "きせつ"}, {"en": "clearly", "jp": "はっきり", "reading": ""}, {"en": "fall foliage", "jp": "紅葉", "reading": "こうよう"}, {"en": "Event/Occation", "jp": "行事", "reading": "ぎょうじ"}, {"en": "Region", "jp": "地方", "reading": "ちほう"}, {"en": "To fall (rain/snow)", "jp": "降る", "reading": "ふる"}, {"en": "Chestnut🌰", "jp": "栗", "reading": "くり"}, {"en": "Popular/Popularity", "jp": "人気", "reading": "にんき"}, {"en": "change/turn to/switch/shift", "jp": "変わる", "reading": "かわる"}, {"en": "Red🟥", "jp": "赤🟥", "reading": "あか"}, {"en": "yellow🟡", "jp": "黄色🟡", "reading": "きいろ"}, {"en": "Snowman⛄️", "jp": "雪だるま⛄️", "reading": "ゆきだるま"}, {"en": "Club Activities", "jp": "部活", "reading": "ぶかつ"}, {"en": "Location/Place📍", "jp": "場所📍", "reading": "ばしょ"}, {"en": "different", "jp": "違う", "reading": "ちがう"}, {"en": "landscape/scenery/view", "jp": "景色", "reading": "けしき"}, {"en": "Festival", "jp": "祭り🏮", "reading": "まつり"}, {"en": "While watching", "jp": "見ながら", "reading": "みながら"}, {"en": "While eating", "jp": "食べながら", "reading": "たべながら"}, {"en": "While doing something", "jp": "しながら", "reading": ""}, {"en": "It's cool", "jp": "涼しい", "reading": "すずしい"}, {"en": "saury", "jp": "さんま", "reading": ""}, {"en": "Mushroom", "jp": "きのこ", "reading": ""}, {"en": "several", "jp": "いくつかの、数個の", "reading": ""}];
+  var WORDS = [{"en": "The four seasons", "jp": "四季", "reading": "しき", "date": "2026-12-02"}, {"en": "Season", "jp": "季節", "reading": "きせつ", "date": "2026-12-02"}, {"en": "clearly", "jp": "はっきり", "reading": "", "date": "2026-12-02"}, {"en": "fall foliage", "jp": "紅葉", "reading": "こうよう", "date": "2026-12-02"}, {"en": "Event/Occation", "jp": "行事", "reading": "ぎょうじ", "date": "2026-12-02"}, {"en": "Region", "jp": "地方", "reading": "ちほう", "date": "2026-12-02"}, {"en": "To fall (rain/snow)", "jp": "降る", "reading": "ふる", "date": "2026-12-02"}, {"en": "Chestnut🌰", "jp": "栗", "reading": "くり", "date": "2026-12-02"}, {"en": "Popular/Popularity", "jp": "人気", "reading": "にんき", "date": "2026-12-02"}, {"en": "change/turn to/switch/shift", "jp": "変わる", "reading": "かわる", "date": "2026-12-02"}, {"en": "Red🟥", "jp": "赤🟥", "reading": "あか", "date": "2026-12-02"}, {"en": "yellow🟡", "jp": "黄色🟡", "reading": "きいろ", "date": "2026-12-02"}, {"en": "Snowman⛄️", "jp": "雪だるま⛄️", "reading": "ゆきだるま", "date": "2026-12-02"}, {"en": "Club Activities", "jp": "部活", "reading": "ぶかつ", "date": "2026-12-02"}, {"en": "Location/Place📍", "jp": "場所📍", "reading": "ばしょ", "date": "2026-12-02"}, {"en": "different", "jp": "違う", "reading": "ちがう", "date": "2026-12-02"}, {"en": "landscape/scenery/view", "jp": "景色", "reading": "けしき", "date": "2026-12-02"}, {"en": "Festival", "jp": "祭り🏮", "reading": "まつり", "date": "2026-12-02"}, {"en": "While watching", "jp": "見ながら", "reading": "みながら", "date": "2026-12-02"}, {"en": "While eating", "jp": "食べながら", "reading": "たべながら", "date": "2026-12-02"}, {"en": "While doing something", "jp": "しながら", "reading": "", "date": "2026-12-02"}, {"en": "It's cool", "jp": "涼しい", "reading": "すずしい", "date": "2026-12-02"}, {"en": "saury", "jp": "さんま", "reading": "", "date": "2026-12-02"}, {"en": "Mushroom", "jp": "きのこ", "reading": "", "date": "2026-12-02"}, {"en": "several", "jp": "いくつかの、数個の", "reading": "", "date": "2026-12-02"}];
   var KEY = 'tango-progress-Ondrew2';
   var progress = {};
   try { progress = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { progress = {}; }
-  var order = WORDS.map(function (_, i) { return i; });
-  var pos = 0, flipped = false, filterRest = false;
-
+  var DOW = ['日', '月', '火', '水', '木', '金', '土'];
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function lessons() {
+    var seen = {}, out = [];
+    WORDS.forEach(function (w) { if (!seen[w.date]) { seen[w.date] = true; out.push(w.date); } });
+    return out.sort();
+  }
+  function fmtDate(d) {
+    var p = d.split('-');
+    var dt = new Date(d + 'T00:00:00');
+    return p[0] + '年' + parseInt(p[1], 10) + '月' + parseInt(p[2], 10) + '日（' + DOW[dt.getDay()] + '）';
+  }
+  function fmtDateEn(d) {
+    var p = d.split('-');
+    return MON[parseInt(p[1], 10) - 1] + ' ' + parseInt(p[2], 10) + ', ' + p[0];
+  }
+  var LS = lessons();
+  var cur = LS.length === 1 ? LS[0] : null;
+  var order = [], pos = 0, flipped = false, filterRest = false;
+  function lessonIdx() {
+    return WORDS.map(function (w, i) { return w.date === cur ? i : -1; }).filter(function (i) { return i >= 0; });
+  }
+  function startLesson(d) {
+    cur = d; order = lessonIdx(); pos = 0; flipped = false; filterRest = false; render();
+  }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(progress)); } catch (e) {} }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function viewList() {
@@ -70,20 +99,37 @@
     if (r && !/[A-Za-z]/.test(r)) return r;
     return w.jp;
   }
+  function renderPicker(app) {
+    var html = '<p class="pick">レッスンを えらんでね ・ Choose your lesson</p>';
+    LS.forEach(function (d) {
+      var idx = WORDS.map(function (w, i) { return w.date === d ? i : -1; }).filter(function (i) { return i >= 0; });
+      var known = idx.filter(function (i) { return progress[i] === 'known'; }).length;
+      html += '<button class="lesson" data-lesson="' + d + '"><span class="d">📅 ' + fmtDate(d) + '</span><div class="c">' + fmtDateEn(d) + ' ・ ' + idx.length + ' words ・ おぼえた ' + known + ' / ' + idx.length + '</div></button>';
+    });
+    app.innerHTML = html;
+    Array.prototype.forEach.call(app.querySelectorAll('[data-lesson]'), function (b) {
+      b.addEventListener('click', function () { startLesson(b.getAttribute('data-lesson')); window.scrollTo({ top: 0 }); });
+    });
+  }
   function render() {
     var app = document.getElementById('app');
-    var list = viewList();
-    var known = WORDS.filter(function (_, i) { return progress[i] === 'known'; }).length;
-    var learning = WORDS.filter(function (_, i) { return progress[i] === 'learning'; }).length;
-    var html = '';
     if (!WORDS.length) { app.innerHTML = '<p class="empty">まだ たんごが ありません。</p>'; return; }
+    if (cur === null) { renderPicker(app); return; }
+    if (!order.length) order = lessonIdx();
+    var list = viewList();
+    var total = order.length;
+    var known = order.filter(function (i) { return progress[i] === 'known'; }).length;
+    var learning = order.filter(function (i) { return progress[i] === 'learning'; }).length;
+    var html = '';
+    if (LS.length > 1) html += '<div class="backrow"><button id="back">← レッスンを えらぶ ・ All lessons</button></div>';
+    html += '<div class="lessonname">📅 ' + fmtDate(cur) + ' の レッスン</div>';
     if (!list.length) {
       html += '<p class="empty">ぜんぶ「おぼえた」に なりました！🎉<br>All done!</p>';
     } else {
       if (pos >= list.length) pos = 0;
       var wi = list[pos], w = WORDS[wi];
       html += '<div class="counter">' + (pos + 1) + ' / ' + list.length + (filterRest ? '（まだ＋未チェック）' : '') + '</div>';
-      html += '<div class="bar"><div style="width:' + Math.round(known / WORDS.length * 100) + '%"></div></div>';
+      html += '<div class="bar"><div style="width:' + Math.round(known / total * 100) + '%"></div></div>';
       html += '<div class="card" id="card">';
       if (!flipped) {
         html += '<div class="tag">ENGLISH ・ えいご</div><div class="big">' + esc(w.en || '（英語 未入力）') + '</div><div class="hint">タップで めくる ・ Tap to flip</div>';
@@ -97,18 +143,21 @@
       html += '<div class="judge"><button class="btn-know' + (progress[wi] === 'known' ? ' sel' : '') + '" id="know">✓ おぼえた I know it</button><button class="btn-dunno' + (progress[wi] === 'learning' ? ' sel' : '') + '" id="dunno">？ まだ Not yet</button></div>';
       html += '<div class="nav"><button id="prev">← まえ</button><button id="shuffle">🔀 シャッフル</button><button id="next">つぎ →</button></div>';
     }
-    html += '<div class="summary">おぼえた ' + known + ' ・ まだ ' + learning + ' ・ 未チェック ' + (WORDS.length - known - learning) + '<br>';
-    if (!filterRest && (learning + (WORDS.length - known - learning)) > 0 && known > 0) html += '<button id="rest">「まだ＋未チェック」だけ もういちど</button> ・ ';
+    html += '<div class="summary">おぼえた ' + known + ' ・ まだ ' + learning + ' ・ 未チェック ' + (total - known - learning) + '<br>';
+    if (!filterRest && (learning + (total - known - learning)) > 0 && known > 0) html += '<button id="rest">「まだ＋未チェック」だけ もういちど</button> ・ ';
     if (filterRest) html += '<button id="all">ぜんぶ ひょうじ</button> ・ ';
     html += '<button id="reset">さいしょから</button></div>';
     html += '<h2>たんご いちらん ・ All words</h2><div class="grid">';
-    WORDS.forEach(function (w, i) {
+    order.forEach(function (i) {
+      var w = WORDS[i];
       var cls = progress[i] === 'known' ? 'known' : (progress[i] === 'learning' ? 'learning' : '');
       html += '<button class="' + cls + '" data-jump="' + i + '">' + esc(w.jp) + '</button>';
     });
     html += '</div>';
     app.innerHTML = html;
 
+    var back = document.getElementById('back');
+    if (back) back.addEventListener('click', function () { cur = null; pos = 0; flipped = false; filterRest = false; render(); window.scrollTo({ top: 0 }); });
     var card = document.getElementById('card');
     if (card) card.addEventListener('click', function () { flipped = !flipped; render(); });
     var listen = document.getElementById('listen');
@@ -128,7 +177,7 @@
     });
     var rest = document.getElementById('rest'); if (rest) rest.addEventListener('click', function () { filterRest = true; pos = 0; flipped = false; render(); });
     var all = document.getElementById('all'); if (all) all.addEventListener('click', function () { filterRest = false; pos = 0; flipped = false; render(); });
-    var rs = document.getElementById('reset'); if (rs) rs.addEventListener('click', function () { progress = {}; save(); filterRest = false; pos = 0; flipped = false; render(); });
+    var rs = document.getElementById('reset'); if (rs) rs.addEventListener('click', function () { order.forEach(function (i) { delete progress[i]; }); save(); filterRest = false; pos = 0; flipped = false; render(); });
     Array.prototype.forEach.call(app.querySelectorAll('[data-jump]'), function (b) {
       b.addEventListener('click', function () {
         var target = parseInt(b.getAttribute('data-jump'), 10);
