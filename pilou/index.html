@@ -52,6 +52,7 @@
 </div>
 <script>
   var WORDS = [{"en": "Teaching each other", "jp": "教え合っています", "reading": "おしえあっています", "date": "2026-11-30"}, {"en": "I go to work with my hair all disheveled.", "jp": "ボサボサ頭のまま仕事に行きます", "reading": "", "date": "2026-11-30"}, {"en": "I go to the convenience store in my pajamas.", "jp": "パジャマ(姿)のままコンビニに行きます", "reading": "", "date": "2026-11-30"}, {"en": "opportunity/chance", "jp": "機会", "reading": "きかい", "date": "2026-11-30"}, {"en": "Cherry blossoms bloom.", "jp": "桜が咲く", "reading": "さくらがさく", "date": "2026-11-30"}, {"en": "it still remains just as it was in the past", "jp": "昔の姿のまま今も残っています", "reading": "むかしのすがたのままいまものこっています", "date": "2026-11-30"}, {"en": "famous", "jp": "有名", "reading": "ゆうめい", "date": "2026-11-30"}, {"en": "World Heritage", "jp": "世界遺産", "reading": "せかいいさん", "date": "2026-11-30"}, {"en": "to remain", "jp": "残る", "reading": "のこる", "date": "2026-11-30"}, {"en": "appearance,form", "jp": "姿", "reading": "すがた", "date": "2026-11-30"}, {"en": "to break", "jp": "壊れる", "reading": "こわれる", "date": "2026-11-30"}, {"en": "Earthquake", "jp": "地震", "reading": "じしん", "date": "2026-11-30"}, {"en": "War", "jp": "戦争", "reading": "せんそう", "date": "2026-11-30"}, {"en": "White heron", "jp": "白鷺", "reading": "しらさぎ", "date": "2026-11-30"}, {"en": "Pure white", "jp": "真っ白", "reading": "まっしろ", "date": "2026-11-30"}, {"en": "Wall", "jp": "壁", "reading": "かべ", "date": "2026-11-30"}, {"en": "Castle", "jp": "お城", "reading": "おしろ", "date": "2026-11-30"}];
+  var LABELS = {"2026-11-30": "Pilou-1"};
   var KEY = 'tango-progress-Pilou';
   var progress = {};
   try { progress = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { progress = {}; }
@@ -104,7 +105,7 @@
     LS.forEach(function (d) {
       var idx = WORDS.map(function (w, i) { return w.date === d ? i : -1; }).filter(function (i) { return i >= 0; });
       var known = idx.filter(function (i) { return progress[i] === 'known'; }).length;
-      html += '<button class="lesson" data-lesson="' + d + '"><span class="d">📅 ' + fmtDate(d) + '</span><div class="c">' + fmtDateEn(d) + ' ・ ' + idx.length + ' words ・ おぼえた ' + known + ' / ' + idx.length + '</div></button>';
+      html += '<button class="lesson" data-lesson="' + d + '"><span class="d">' + (LABELS[d] ? LABELS[d] : '📅 ' + fmtDate(d)) + '</span><div class="c">' + (LABELS[d] ? fmtDate(d) + ' ・ ' : '') + fmtDateEn(d) + ' ・ ' + idx.length + ' words ・ おぼえた ' + known + ' / ' + idx.length + '</div></button>';
     });
     app.innerHTML = html;
     Array.prototype.forEach.call(app.querySelectorAll('[data-lesson]'), function (b) {
@@ -122,7 +123,7 @@
     var learning = order.filter(function (i) { return progress[i] === 'learning'; }).length;
     var html = '';
     if (LS.length > 1) html += '<div class="backrow"><button id="back">← レッスンを えらぶ ・ All lessons</button></div>';
-    html += '<div class="lessonname">📅 ' + fmtDate(cur) + ' の レッスン</div>';
+    html += '<div class="lessonname">' + (LABELS[cur] ? LABELS[cur] + ' ・ ' + fmtDate(cur) : '📅 ' + fmtDate(cur) + ' の レッスン') + '</div>';
     if (!list.length) {
       html += '<p class="empty">ぜんぶ「おぼえた」に なりました！🎉<br>All done!</p>';
     } else {
