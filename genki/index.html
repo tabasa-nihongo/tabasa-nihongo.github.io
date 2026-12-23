@@ -63,16 +63,51 @@
   .pick-head{margin:6px 2px 18px}
   .pick-head h1{font-size:1.65rem;font-weight:800;margin:0 0 4px;letter-spacing:.01em}
   .pick-head p{margin:0;color:var(--ink-soft);font-weight:500;font-size:.95rem}
+  .share-box{
+    background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:16px;margin:0 0 18px;
+  }
+  .share-box .share-label{font-weight:800;font-size:1rem;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+  .share-box .share-label svg{width:20px;height:20px;flex:none;color:var(--accent)}
+  .share-row{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+  .share-url{
+    flex:1 1 260px;min-width:0;display:flex;align-items:center;
+    background:var(--surface-2);border:1px solid var(--line);border-radius:12px;
+    padding:11px 14px;font-weight:700;font-size:.95rem;color:var(--accent);
+    text-decoration:underline;text-underline-offset:3px;word-break:break-all;line-height:1.4;
+  }
+  .copy-btn{
+    flex:none;font-weight:800;font-size:.95rem;border-radius:12px;padding:11px 20px;min-height:48px;
+    background:var(--accent);color:var(--accent-ink);transition:transform .12s ease,background .15s ease;
+  }
+  .copy-btn:active{transform:scale(.97)}
+  .copy-btn.copied,.lesson-copy.copied{background:var(--known);color:#fff;border-color:var(--known)}
+  .share-note{margin:10px 2px 0;color:var(--ink-soft);font-weight:500;font-size:.88rem;line-height:1.5}
+  @media (max-width:480px){.copy-btn{flex:1 1 100%}}
+  @media (prefers-reduced-motion: reduce){.copy-btn,.lesson-copy{transition:none}}
   .lesson-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
   @media (min-width:640px){.lesson-grid{grid-template-columns:repeat(3,1fr);gap:14px}}
   @media (min-width:900px){.lesson-grid{grid-template-columns:repeat(4,1fr)}}
   .lesson-card{
     text-align:left;background:var(--surface);border:1px solid var(--line);
     border-radius:var(--radius);padding:16px 16px 14px;box-shadow:var(--shadow);
-    display:flex;flex-direction:column;gap:6px;min-height:132px;
+    display:flex;flex-direction:column;gap:12px;min-height:176px;
     transition:transform .15s ease,border-color .15s ease;
   }
   .lesson-card:hover{transform:translateY(-2px);border-color:var(--hue)}
+  .lesson-main{
+    flex:1;width:100%;padding:0;text-align:left;
+    display:flex;flex-direction:column;gap:6px;
+  }
+  .lesson-copy{
+    align-self:stretch;font-weight:800;font-size:.82rem;line-height:1.2;
+    background:var(--surface-2);color:var(--ink);
+    border:1.5px solid var(--line);border-radius:10px;
+    padding:8px 10px;min-height:38px;
+    transition:transform .12s ease,background .15s ease,color .15s ease,border-color .15s ease;
+  }
+  .lesson-copy:hover{border-color:var(--hue)}
+  .lesson-copy:active{transform:scale(.97)}
   .lesson-num{
     align-self:flex-start;background:var(--hue);color:#fff;font-weight:800;
     font-size:.82rem;padding:3px 12px;border-radius:999px;letter-spacing:.04em;
@@ -254,6 +289,17 @@
       <h1>課をえらんでね</h1>
       <p>Choose a lesson ・ GENKI I 全12課 ・ 721語</p>
     </div>
+    <div class="share-box">
+      <p class="share-label">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.5 5.43"/><path d="M14 10a5 5 0 0 0-7.07 0L4.1 12.83a5 5 0 0 0 7.07 7.07l1.33-1.33"/></svg>
+        生徒用リンク（海外でも開けます）
+      </p>
+      <div class="share-row">
+        <a class="share-url" href="https://tabasa-nihongo.github.io/genki/" target="_blank" rel="noopener">https://tabasa-nihongo.github.io/genki/</a>
+        <button class="copy-btn" id="copyLinkBtn" type="button" aria-live="polite">リンクをコピー</button>
+      </div>
+      <p class="share-note">各課のカードのボタンで、その課から始まるリンクもコピーできます。</p>
+    </div>
     <div class="lesson-grid" id="lessonGrid"></div>
   </section>
 
@@ -414,15 +460,50 @@ function countsDeck(li){ /* selected category only (deck progress) */
   return countMarks(li, baseIndices(li));
 }
 
+/* ---------- student link copy ---------- */
+var STUDENT_LINK = "https://tabasa-nihongo.github.io/genki/";
+function lessonLink(lesson){ return STUDENT_LINK + "?lesson=" + lesson; }
+function copyLink(url, btn){
+  var original = btn.getAttribute("data-label") || btn.textContent;
+  function showCopied(){
+    btn.textContent = "コピーしました";
+    btn.classList.add("copied");
+    clearTimeout(btn._copyTimer);
+    btn._copyTimer = setTimeout(function(){
+      btn.textContent = original;
+      btn.classList.remove("copied");
+    }, 2000);
+  }
+  function fallbackCopy(){
+    var ta = document.createElement("textarea");
+    ta.value = url;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); showCopied(); } catch(e){}
+    document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(showCopied, fallbackCopy);
+  } else {
+    fallbackCopy();
+  }
+}
+
 /* ---------- lesson select ---------- */
 function renderLessons(){
   var grid = $("lessonGrid");
   grid.innerHTML = "";
   DATA.forEach(function(l, li){
     var c = counts(li);
+    var card = document.createElement("div");
+    card.className = "lesson-card";
+    card.style.setProperty("--hue", HUES[li]);
     var btn = document.createElement("button");
-    btn.className = "lesson-card";
-    btn.style.setProperty("--hue", HUES[li]);
+    btn.type = "button";
+    btn.className = "lesson-main";
     btn.setAttribute("aria-label", "第"+l.lesson+"課 "+l.title);
     var meta = "<span>"+l.words.length+"語</span>";
     if (c.known + c.again > 0){
@@ -434,7 +515,20 @@ function renderLessons(){
       '<span class="lesson-jp">'+esc(l.titleJp)+"</span>"+
       '<span class="lesson-meta">'+meta+"</span>";
     btn.addEventListener("click", function(){ openLesson(li); });
-    grid.appendChild(btn);
+    var copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.className = "lesson-copy";
+    copyBtn.textContent = "リンクをコピー";
+    copyBtn.setAttribute("data-label", "リンクをコピー");
+    copyBtn.setAttribute("aria-label", "第"+l.lesson+"課のリンクをコピー");
+    copyBtn.setAttribute("aria-live", "polite");
+    copyBtn.addEventListener("click", function(e){
+      e.stopPropagation();
+      copyLink(lessonLink(l.lesson), copyBtn);
+    });
+    card.appendChild(btn);
+    card.appendChild(copyBtn);
+    grid.appendChild(card);
   });
 }
 
@@ -687,7 +781,23 @@ if (window.speechSynthesis && speechSynthesis.onvoiceschanged !== undefined){
   speechSynthesis.onvoiceschanged = function(){};
 }
 
+$("copyLinkBtn").setAttribute("data-label", "リンクをコピー");
+$("copyLinkBtn").addEventListener("click", function(){
+  copyLink(STUDENT_LINK, $("copyLinkBtn"));
+});
+
 renderLessons();
+
+/* ?lesson=N opens that lesson's deck directly (全部 category);
+   no parameter (or an unknown lesson) shows the lesson list */
+(function(){
+  var m = /[?&]lesson=(\d+)/.exec(window.location.search || "");
+  if (!m) return;
+  var n = parseInt(m[1], 10);
+  for (var i = 0; i < DATA.length; i++){
+    if (DATA[i].lesson === n){ openLesson(i); break; }
+  }
+})();
 </script>
 </body>
 </html>
