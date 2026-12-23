@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>GENKI たんごフラッシュカード</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef1f9;
+    --surface:#ffffff;
+    --surface-2:#e3e8f6;
+    --ink:#1d2440;
+    --ink-soft:#5a6285;
+    --line:#d5dbf0;
+    --accent:#3b4cc0;
+    --accent-ink:#ffffff;
+    --known:#149a6c;
+    --known-bg:#e2f5ec;
+    --again:#d97706;
+    --again-bg:#fdf0dd;
+    --shadow:0 10px 30px rgba(29,36,64,.12);
+    --card-shadow:0 18px 44px rgba(29,36,64,.18);
+    --radius:20px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#11142a;
+      --surface:#1e2342;
+      --surface-2:#272e54;
+      --ink:#eef0ff;
+      --ink-soft:#a6add6;
+      --line:#343c6e;
+      --accent:#8b9bff;
+      --accent-ink:#141936;
+      --known:#3ecf9a;
+      --known-bg:#173a2e;
+      --again:#f5b04c;
+      --again-bg:#3d2c12;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+      --card-shadow:0 18px 44px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",system-ui,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    min-height:100dvh;
+  }
+  .wrap{
+    max-width:880px;margin:0 auto;
+    padding:20px 16px calc(28px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+  /* ---------- lesson select ---------- */
+  .pick-head{margin:6px 2px 18px}
+  .pick-head h1{font-size:1.65rem;font-weight:800;margin:0 0 4px;letter-spacing:.01em}
+  .pick-head p{margin:0;color:var(--ink-soft);font-weight:500;font-size:.95rem}
+  .lesson-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  @media (min-width:640px){.lesson-grid{grid-template-columns:repeat(3,1fr);gap:14px}}
+  @media (min-width:900px){.lesson-grid{grid-template-columns:repeat(4,1fr)}}
+  .lesson-card{
+    text-align:left;background:var(--surface);border:1px solid var(--line);
+    border-radius:var(--radius);padding:16px 16px 14px;box-shadow:var(--shadow);
+    display:flex;flex-direction:column;gap:6px;min-height:132px;
+    transition:transform .15s ease,border-color .15s ease;
+  }
+  .lesson-card:hover{transform:translateY(-2px);border-color:var(--hue)}
+  .lesson-num{
+    align-self:flex-start;background:var(--hue);color:#fff;font-weight:800;
+    font-size:.82rem;padding:3px 12px;border-radius:999px;letter-spacing:.04em;
+  }
+  .lesson-en{font-weight:800;font-size:1.08rem;line-height:1.25}
+  .lesson-jp{color:var(--ink-soft);font-weight:500;font-size:.92rem}
+  .lesson-meta{margin-top:auto;font-size:.8rem;font-weight:700;color:var(--ink-soft);display:flex;gap:8px;flex-wrap:wrap}
+  .lesson-meta .done{color:var(--known)}
+
+  /* ---------- deck ---------- */
+  .deck-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .back-btn{
+    display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:.95rem;
+    background:var(--surface);border:1px solid var(--line);border-radius:999px;
+    padding:10px 16px;min-height:44px;box-shadow:var(--shadow);white-space:nowrap;
+  }
+  .deck-title{flex:1;min-width:0;text-align:center}
+  .deck-title .t1{font-weight:800;font-size:1.12rem;line-height:1.25}
+  .deck-title .t2{color:var(--ink-soft);font-size:.85rem;font-weight:500}
+  .counter{
+    font-weight:800;background:var(--hue,var(--accent));color:#fff;border-radius:999px;
+    padding:8px 14px;font-size:.95rem;white-space:nowrap;text-align:center;
+  }
+  @media (max-width:560px){
+    .back-btn{padding:10px 12px;font-size:.88rem}
+    .deck-title .t1{font-size:.98rem}
+    .deck-title .t2{font-size:.78rem}
+    .counter{padding:7px 11px;font-size:.88rem}
+  }
+  .progress{margin:2px 0 16px}
+  .progress-bar{
+    height:12px;border-radius:999px;background:var(--surface-2);
+    display:flex;overflow:hidden;border:1px solid var(--line);
+  }
+  .progress-bar .seg-known{background:var(--known);transition:width .3s ease}
+  .progress-bar .seg-again{background:var(--again);transition:width .3s ease}
+  .progress-text{display:flex;gap:14px;flex-wrap:wrap;margin-top:7px;font-size:.88rem;font-weight:700;color:var(--ink-soft)}
+  .progress-text .k{color:var(--known)}
+  .progress-text .a{color:var(--again)}
+
+  .cat-wrap{margin:0 0 14px}
+  .cat-label{font-weight:800;font-size:.92rem;margin:0 2px 8px}
+  .cat-label span{color:var(--ink-soft);font-weight:700;font-size:.85rem;margin-left:6px}
+  .cat-bar{display:flex;flex-wrap:wrap;gap:8px}
+  .cat-chip{
+    display:inline-flex;align-items:center;gap:6px;
+    font-weight:800;font-size:.95rem;line-height:1.2;
+    background:var(--surface);color:var(--ink);
+    border:1.5px solid var(--line);border-radius:999px;
+    padding:10px 16px;min-height:44px;box-shadow:var(--shadow);
+    transition:background .15s ease,color .15s ease,border-color .15s ease,transform .12s ease;
+  }
+  .cat-chip .n{font-size:.82rem;font-weight:700;color:var(--ink-soft)}
+  .cat-chip:hover{border-color:var(--hue,var(--accent))}
+  .cat-chip:active{transform:scale(.97)}
+  .cat-chip.selected{
+    background:var(--hue,var(--accent));border-color:var(--hue,var(--accent));
+    color:#fff;box-shadow:0 8px 20px rgba(29,36,64,.22);
+  }
+  .cat-chip.selected .n{color:rgba(255,255,255,.88)}
+  @media (prefers-reduced-motion: reduce){.cat-chip{transition:none}}
+
+  .done-banner{
+    display:none;background:var(--known-bg);border:1.5px solid var(--known);
+    border-radius:var(--radius);padding:16px 18px;margin-bottom:16px;text-align:center;
+  }
+  .done-banner.show{display:block}
+  .done-banner .msg{font-weight:800;font-size:1.12rem;margin-bottom:10px}
+  .done-banner .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .done-banner button{
+    font-weight:800;border-radius:999px;padding:11px 20px;min-height:46px;font-size:.95rem;
+    background:var(--surface);border:1.5px solid var(--known);color:var(--ink);
+  }
+  .done-banner button.primary{background:var(--known);color:#fff;border-color:var(--known)}
+
+  .card-scene{perspective:1400px;margin-bottom:16px}
+  .card{
+    position:relative;width:100%;height:min(50dvh,400px);min-height:300px;
+    transform-style:preserve-3d;transition:transform .5s cubic-bezier(.4,.1,.2,1);
+    cursor:pointer;
+  }
+  .card.flipped{transform:rotateY(180deg)}
+  .face{
+    position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    background:var(--surface);border:1px solid var(--line);border-radius:26px;
+    box-shadow:var(--card-shadow);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:28px 24px;text-align:center;overflow:hidden;
+  }
+  .face::before{
+    content:"";position:absolute;top:0;left:0;right:0;height:10px;
+    background:var(--hue,var(--accent));
+  }
+  .face.back{transform:rotateY(180deg)}
+  .face .side-label{
+    position:absolute;top:22px;left:0;right:0;
+    font-size:.8rem;font-weight:800;letter-spacing:.14em;color:var(--ink-soft);
+  }
+  .en-big{
+    font-size:clamp(2rem,7.5vw,3.4rem);font-weight:800;line-height:1.2;
+    overflow-wrap:break-word;max-width:100%;
+  }
+  .jp-big{
+    font-size:clamp(2.5rem,10vw,4.3rem);font-weight:800;line-height:1.45;
+    overflow-wrap:break-word;max-width:100%;
+  }
+  .jp-big ruby{ruby-align:center}
+  .jp-big rt{font-size:.5em;font-weight:800;color:var(--hue,var(--accent));letter-spacing:.04em}
+  .romaji{font-size:clamp(1.45rem,5.5vw,2rem);font-weight:800;color:var(--ink);margin-top:14px;letter-spacing:.03em;line-height:1.25}
+  .en-small{font-size:1.02rem;font-weight:500;color:var(--ink-soft);margin-top:16px;padding-top:14px;border-top:1.5px dashed var(--line);width:min(80%,420px)}
+  .tap-hint{
+    position:absolute;bottom:18px;left:0;right:0;
+    font-size:.85rem;font-weight:700;color:var(--ink-soft);
+  }
+  .status-badge{
+    position:absolute;top:20px;right:18px;font-size:.8rem;font-weight:800;
+    padding:4px 12px;border-radius:999px;display:none;
+  }
+  .status-badge.known{display:block;background:var(--known-bg);color:var(--known)}
+  .status-badge.again{display:block;background:var(--again-bg);color:var(--again)}
+
+  .controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+  .ctl-btn{
+    display:inline-flex;align-items:center;gap:7px;font-weight:800;font-size:.98rem;
+    background:var(--surface);border:1px solid var(--line);border-radius:999px;
+    padding:12px 20px;min-height:50px;box-shadow:var(--shadow);
+  }
+  .ctl-btn:active{transform:scale(.97)}
+  .ctl-btn svg{width:20px;height:20px;flex:none}
+  .ctl-btn.listen{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+  .mark-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+  .mark-btn{
+    font-size:1.18rem;font-weight:800;border-radius:18px;padding:17px 10px;min-height:62px;
+    border:2px solid transparent;transition:transform .12s ease;
+  }
+  .mark-btn:active{transform:scale(.98)}
+  .mark-btn.again{background:var(--again-bg);color:var(--again);border-color:var(--again)}
+  .mark-btn.known{background:var(--known-bg);color:var(--known);border-color:var(--known)}
+  .mark-btn .sub{display:block;font-size:.78rem;font-weight:700;opacity:.85;margin-top:2px}
+
+  .list-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .list-head h2{font-size:1.05rem;font-weight:800;margin:0}
+  .list-toggle{
+    font-weight:800;font-size:.9rem;background:var(--surface);border:1px solid var(--line);
+    border-radius:999px;padding:9px 16px;min-height:42px;box-shadow:var(--shadow);
+  }
+  .word-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  @media (min-width:640px){.word-grid{grid-template-columns:repeat(3,1fr)}}
+  @media (min-width:900px){.word-grid{grid-template-columns:repeat(4,1fr)}}
+  .word-cell{
+    text-align:left;background:var(--surface);border:1.5px solid var(--line);
+    border-radius:16px;padding:12px 14px;min-height:76px;position:relative;
+    display:flex;flex-direction:column;gap:3px;
+  }
+  .word-cell .w-jp{font-weight:800;font-size:1.12rem;line-height:1.5}
+  .word-cell .w-jp rt{font-size:.58em;font-weight:700;color:var(--hue,var(--accent))}
+  .word-cell .w-en{color:var(--ink-soft);font-size:.85rem;font-weight:500;line-height:1.3}
+  .word-cell.current{border-color:var(--hue,var(--accent));box-shadow:0 0 0 2px var(--hue,var(--accent)) inset}
+  .word-cell .dot{
+    position:absolute;top:10px;right:10px;width:12px;height:12px;border-radius:50%;
+    background:var(--surface-2);border:1.5px solid var(--line);
+  }
+  .word-cell.is-known .dot{background:var(--known);border-color:var(--known)}
+  .word-cell.is-again .dot{background:var(--again);border-color:var(--again)}
+  .hidden{display:none !important}
+  @media (prefers-reduced-motion: reduce){
+    .card{transition:none}
+    .lesson-card,.ctl-btn,.mark-btn{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- lesson select -->
+  <section id="pickView">
+    <div class="pick-head">
+      <h1>課をえらんでね</h1>
+      <p>Choose a lesson ・ GENKI I 全12課 ・ 721語</p>
+    </div>
+    <div class="lesson-grid" id="lessonGrid"></div>
+  </section>
+
+  <!-- deck -->
+  <section id="deckView" class="hidden">
+    <div class="deck-head">
+      <button class="back-btn" id="backBtn" aria-label="課いちらんにもどる">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+        課いちらん
+      </button>
+      <div class="deck-title">
+        <div class="t1" id="deckTitleEn"></div>
+        <div class="t2" id="deckTitleJp"></div>
+      </div>
+      <div class="counter" id="counter">1 / 67</div>
+    </div>
+
+    <div class="cat-wrap">
+      <div class="cat-label">ぶるいを えらんでね<span>Category</span></div>
+      <div class="cat-bar" id="catBar" role="group" aria-label="部類をえらぶ"></div>
+    </div>
+
+    <div class="progress">
+      <div class="progress-bar">
+        <div class="seg-known" id="segKnown" style="width:0%"></div>
+        <div class="seg-again" id="segAgain" style="width:0%"></div>
+      </div>
+      <div class="progress-text" id="progressText"></div>
+    </div>
+
+    <div class="done-banner" id="doneBanner">
+      <div class="msg" id="doneMsg"></div>
+      <div class="row">
+        <button id="reviewAgainBtn" class="primary">「まだ」だけ もういちど</button>
+        <button id="restartBtn">さいしょから</button>
+        <button id="doneBackBtn">課いちらんへ</button>
+      </div>
+    </div>
+
+    <div class="card-scene">
+      <div class="card" id="card" role="button" tabindex="0" aria-label="カード。タップで裏返ります">
+        <div class="face front">
+          <div class="side-label">ENGLISH</div>
+          <span class="status-badge" id="badgeFront"></span>
+          <div class="en-big" id="enBig"></div>
+          <div class="tap-hint">タップで こたえを見る</div>
+        </div>
+        <div class="face back">
+          <div class="side-label">にほんご</div>
+          <span class="status-badge" id="badgeBack"></span>
+          <div class="jp-big" id="jpBig"></div>
+          <div class="romaji" id="romaji"></div>
+          <div class="en-small" id="enSmall"></div>
+          <div class="tap-hint">タップで もどる</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="ctl-btn" id="prevBtn" aria-label="まえのカード">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+        まえ
+      </button>
+      <button class="ctl-btn listen" id="listenBtn" aria-label="日本語の音声を聞く">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        きく
+      </button>
+      <button class="ctl-btn" id="shuffleBtn" aria-label="カードをシャッフル">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h4l10 12h4"/><path d="M21 6h-4l-2.5 3"/><path d="M3 18h4l2.5-3"/><path d="M18 3l3 3-3 3"/><path d="M18 15l3 3-3 3"/></svg>
+        シャッフル
+      </button>
+      <button class="ctl-btn" id="nextBtn" aria-label="つぎのカード">
+        つぎ
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+
+    <div class="mark-row">
+      <button class="mark-btn again" id="againBtn">まだ<span class="sub">not yet</span></button>
+      <button class="mark-btn known" id="knownBtn">おぼえた<span class="sub">got it!</span></button>
+    </div>
+
+    <div class="list-head">
+      <h2 id="listTitle">たんごいちらん</h2>
+      <button class="list-toggle" id="listToggle" aria-expanded="true">かくす</button>
+    </div>
+    <div class="word-grid" id="wordGrid"></div>
+  </section>
+</div>
+
+<script>
+var DATA = [{"lesson":1,"title":"New Friends","titleJp":"あたらしい ともだち","words":[{"jp":"大学","reading":"だいがく","romaji":"daigaku","en":"college; university","cat":"School"},{"jp":"高校","reading":"こうこう","romaji":"kōkō","en":"high school","cat":"School"},{"jp":"学生","reading":"がくせい","romaji":"gakusei","en":"student","cat":"School"},{"jp":"大学生","reading":"だいがくせい","romaji":"daigakusei","en":"college student","cat":"School"},{"jp":"留学生","reading":"りゅうがくせい","romaji":"ryūgakusei","en":"international student","cat":"School"},{"jp":"先生","reading":"せんせい","romaji":"sensei","en":"teacher; Professor …","cat":"School"},{"jp":"〜年生","reading":"〜ねんせい","romaji":"…nensei","en":"…year student","cat":"School"},{"jp":"一年生","reading":"いちねんせい","romaji":"ichinensei","en":"first-year student","cat":"School"},{"jp":"専攻","reading":"せんこう","romaji":"senkō","en":"major","cat":"School"},{"jp":"私","reading":"わたし","romaji":"watashi","en":"I","cat":"Person"},{"jp":"友達","reading":"ともだち","romaji":"tomodachi","en":"friend","cat":"Person"},{"jp":"〜さん","reading":"〜さん","romaji":"…san","en":"Mr./Ms. …","cat":"Person"},{"jp":"〜人","reading":"〜じん","romaji":"…jin","en":"… people (nationality)","cat":"Person"},{"jp":"日本人","reading":"にほんじん","romaji":"nihonjin","en":"Japanese people","cat":"Person"},{"jp":"今","reading":"いま","romaji":"ima","en":"now","cat":"Time"},{"jp":"午前","reading":"ごぜん","romaji":"gozen","en":"A.M.","cat":"Time"},{"jp":"午後","reading":"ごご","romaji":"gogo","en":"P.M.","cat":"Time"},{"jp":"〜時","reading":"〜じ","romaji":"…ji","en":"o'clock","cat":"Time"},{"jp":"一時","reading":"いちじ","romaji":"ichiji","en":"one o'clock","cat":"Time"},{"jp":"半","reading":"はん","romaji":"han","en":"half","cat":"Time"},{"jp":"二時半","reading":"にじはん","romaji":"nijihan","en":"half past two","cat":"Time"},{"jp":"日本","reading":"にほん","romaji":"Nihon","en":"Japan","cat":"Others"},{"jp":"アメリカ","reading":"あめりか","romaji":"Amerika","en":"U.S.A.","cat":"Others"},{"jp":"〜語","reading":"〜ご","romaji":"…go","en":"… language","cat":"Others"},{"jp":"日本語","reading":"にほんご","romaji":"nihongo","en":"Japanese language","cat":"Others"},{"jp":"〜歳","reading":"〜さい","romaji":"…sai","en":"… years old","cat":"Others"},{"jp":"電話","reading":"でんわ","romaji":"denwa","en":"telephone","cat":"Others"},{"jp":"〜番","reading":"〜ばん","romaji":"…ban","en":"number …","cat":"Others"},{"jp":"番号","reading":"ばんごう","romaji":"bangō","en":"number","cat":"Others"},{"jp":"名前","reading":"なまえ","romaji":"namae","en":"name","cat":"Others"},{"jp":"何","reading":"なん／なに","romaji":"nan/nani","en":"what","cat":"Others"},{"jp":"あのう","reading":"あのう","romaji":"anō","en":"um …","cat":"Expressions"},{"jp":"はい","reading":"はい","romaji":"hai","en":"yes","cat":"Expressions"},{"jp":"そうです","reading":"そうです","romaji":"sō desu","en":"That's right.","cat":"Expressions"},{"jp":"そうですか","reading":"そうですか","romaji":"sō desu ka","en":"I see.; Is that so?","cat":"Expressions"},{"jp":"イギリス","reading":"いぎりす","romaji":"Igirisu","en":"Britain","cat":"Countries"},{"jp":"オーストラリア","reading":"おーすとらりあ","romaji":"Ōsutoraria","en":"Australia","cat":"Countries"},{"jp":"韓国","reading":"かんこく","romaji":"Kankoku","en":"Korea","cat":"Countries"},{"jp":"カナダ","reading":"かなだ","romaji":"Kanada","en":"Canada","cat":"Countries"},{"jp":"中国","reading":"ちゅうごく","romaji":"Chūgoku","en":"China","cat":"Countries"},{"jp":"インド","reading":"いんど","romaji":"Indo","en":"India","cat":"Countries"},{"jp":"エジプト","reading":"えじぷと","romaji":"Ejiputo","en":"Egypt","cat":"Countries"},{"jp":"フィリピン","reading":"ふぃりぴん","romaji":"Firipin","en":"Philippines","cat":"Countries"},{"jp":"アジア研究","reading":"あじあけんきゅう","romaji":"ajia kenkyū","en":"Asian studies","cat":"Majors"},{"jp":"経済","reading":"けいざい","romaji":"keizai","en":"economics","cat":"Majors"},{"jp":"工学","reading":"こうがく","romaji":"kōgaku","en":"engineering","cat":"Majors"},{"jp":"国際関係","reading":"こくさいかんけい","romaji":"kokusai kankei","en":"international relations","cat":"Majors"},{"jp":"コンピューター","reading":"こんぴゅーたー","romaji":"konpyūtā","en":"computer","cat":"Majors"},{"jp":"政治","reading":"せいじ","romaji":"seiji","en":"politics","cat":"Majors"},{"jp":"生物学","reading":"せいぶつがく","romaji":"seibutsugaku","en":"biology","cat":"Majors"},{"jp":"ビジネス","reading":"びじねす","romaji":"bijinesu","en":"business","cat":"Majors"},{"jp":"文学","reading":"ぶんがく","romaji":"bungaku","en":"literature","cat":"Majors"},{"jp":"歴史","reading":"れきし","romaji":"rekishi","en":"history","cat":"Majors"},{"jp":"医者","reading":"いしゃ","romaji":"isha","en":"doctor","cat":"Occupations"},{"jp":"会社員","reading":"かいしゃいん","romaji":"kaishain","en":"office worker","cat":"Occupations"},{"jp":"看護師","reading":"かんごし","romaji":"kangoshi","en":"nurse","cat":"Occupations"},{"jp":"高校生","reading":"こうこうせい","romaji":"kōkōsei","en":"high school student","cat":"Occupations"},{"jp":"主婦","reading":"しゅふ","romaji":"shufu","en":"housewife","cat":"Occupations"},{"jp":"大学院生","reading":"だいがくいんせい","romaji":"daigakuinsei","en":"graduate student","cat":"Occupations"},{"jp":"弁護士","reading":"べんごし","romaji":"bengoshi","en":"lawyer","cat":"Occupations"},{"jp":"家族","reading":"かぞく","romaji":"kazoku","en":"family","cat":"Family"},{"jp":"お母さん","reading":"おかあさん","romaji":"okāsan","en":"mother","cat":"Family"},{"jp":"お父さん","reading":"おとうさん","romaji":"otōsan","en":"father","cat":"Family"},{"jp":"お姉さん","reading":"おねえさん","romaji":"onēsan","en":"older sister","cat":"Family"},{"jp":"お兄さん","reading":"おにいさん","romaji":"onīsan","en":"older brother","cat":"Family"},{"jp":"妹","reading":"いもうと","romaji":"imōto","en":"younger sister","cat":"Family"},{"jp":"弟","reading":"おとうと","romaji":"otōto","en":"younger brother","cat":"Family"}]},{"lesson":2,"title":"Shopping","titleJp":"かいもの","words":[{"jp":"これ","reading":"これ","romaji":"kore","en":"this one","cat":"Demonstratives"},{"jp":"それ","reading":"それ","romaji":"sore","en":"that one","cat":"Demonstratives"},{"jp":"あれ","reading":"あれ","romaji":"are","en":"that one (over there)","cat":"Demonstratives"},{"jp":"どれ","reading":"どれ","romaji":"dore","en":"which one","cat":"Demonstratives"},{"jp":"この","reading":"この","romaji":"kono","en":"this …","cat":"Demonstratives"},{"jp":"その","reading":"その","romaji":"sono","en":"that …","cat":"Demonstratives"},{"jp":"あの","reading":"あの","romaji":"ano","en":"that … (over there)","cat":"Demonstratives"},{"jp":"どの","reading":"どの","romaji":"dono","en":"which …","cat":"Demonstratives"},{"jp":"ここ","reading":"ここ","romaji":"koko","en":"here","cat":"Demonstratives"},{"jp":"そこ","reading":"そこ","romaji":"soko","en":"there","cat":"Demonstratives"},{"jp":"あそこ","reading":"あそこ","romaji":"asoko","en":"over there","cat":"Demonstratives"},{"jp":"どこ","reading":"どこ","romaji":"doko","en":"where","cat":"Demonstratives"},{"jp":"だれ","reading":"だれ","romaji":"dare","en":"who","cat":"Demonstratives"},{"jp":"右","reading":"みぎ","romaji":"migi","en":"right","cat":"Location"},{"jp":"左","reading":"ひだり","romaji":"hidari","en":"left","cat":"Location"},{"jp":"前","reading":"まえ","romaji":"mae","en":"front","cat":"Location"},{"jp":"後ろ","reading":"うしろ","romaji":"ushiro","en":"back","cat":"Location"},{"jp":"中","reading":"なか","romaji":"naka","en":"inside","cat":"Location"},{"jp":"上","reading":"うえ","romaji":"ue","en":"on top of","cat":"Location"},{"jp":"下","reading":"した","romaji":"shita","en":"under","cat":"Location"},{"jp":"近く","reading":"ちかく","romaji":"chikaku","en":"near; nearby","cat":"Location"},{"jp":"隣","reading":"となり","romaji":"tonari","en":"next to","cat":"Location"},{"jp":"間","reading":"あいだ","romaji":"aida","en":"between","cat":"Location"},{"jp":"本","reading":"ほん","romaji":"hon","en":"book","cat":"Things"},{"jp":"辞書","reading":"じしょ","romaji":"jisho","en":"dictionary","cat":"Things"},{"jp":"雑誌","reading":"ざっし","romaji":"zasshi","en":"magazine","cat":"Things"},{"jp":"新聞","reading":"しんぶん","romaji":"shinbun","en":"newspaper","cat":"Things"},{"jp":"ノート","reading":"のーと","romaji":"nōto","en":"notebook","cat":"Things"},{"jp":"手帳","reading":"てちょう","romaji":"techō","en":"pocket notebook","cat":"Things"},{"jp":"名刺","reading":"めいし","romaji":"meishi","en":"business card","cat":"Things"},{"jp":"カード","reading":"かーど","romaji":"kādo","en":"card","cat":"Things"},{"jp":"鉛筆","reading":"えんぴつ","romaji":"enpitsu","en":"pencil","cat":"Things"},{"jp":"ペン","reading":"ぺん","romaji":"pen","en":"pen","cat":"Things"},{"jp":"時計","reading":"とけい","romaji":"tokei","en":"watch; clock","cat":"Things"},{"jp":"傘","reading":"かさ","romaji":"kasa","en":"umbrella","cat":"Things"},{"jp":"かばん","reading":"かばん","romaji":"kaban","en":"bag","cat":"Things"},{"jp":"靴","reading":"くつ","romaji":"kutsu","en":"shoes","cat":"Things"},{"jp":"財布","reading":"さいふ","romaji":"saifu","en":"wallet","cat":"Things"},{"jp":"ジーンズ","reading":"じーんず","romaji":"jīnzu","en":"jeans","cat":"Things"},{"jp":"シャツ","reading":"しゃつ","romaji":"shatsu","en":"shirt","cat":"Things"},{"jp":"Tシャツ","reading":"てぃーしゃつ","romaji":"tīshatsu","en":"T-shirt","cat":"Things"},{"jp":"自転車","reading":"じてんしゃ","romaji":"jitensha","en":"bicycle","cat":"Things"},{"jp":"車","reading":"くるま","romaji":"kuruma","en":"car","cat":"Things"},{"jp":"お金","reading":"おかね","romaji":"okane","en":"money","cat":"Things"},{"jp":"切符","reading":"きっぷ","romaji":"kippu","en":"ticket","cat":"Things"},{"jp":"とんかつ","reading":"とんかつ","romaji":"tonkatsu","en":"pork cutlet","cat":"Food & Drink"},{"jp":"魚","reading":"さかな","romaji":"sakana","en":"fish","cat":"Food & Drink"},{"jp":"肉","reading":"にく","romaji":"niku","en":"meat","cat":"Food & Drink"},{"jp":"メニュー","reading":"めにゅー","romaji":"menyū","en":"menu","cat":"Food & Drink"},{"jp":"野菜","reading":"やさい","romaji":"yasai","en":"vegetable","cat":"Food & Drink"},{"jp":"アイスクリーム","reading":"あいすくりーむ","romaji":"aisukurīmu","en":"ice cream","cat":"Food & Drink"},{"jp":"ハンバーガー","reading":"はんばーがー","romaji":"hanbāgā","en":"hamburger","cat":"Food & Drink"},{"jp":"お酒","reading":"おさけ","romaji":"osake","en":"sake; alcohol","cat":"Food & Drink"},{"jp":"お茶","reading":"おちゃ","romaji":"ocha","en":"green tea","cat":"Food & Drink"},{"jp":"コーヒー","reading":"こーひー","romaji":"kōhī","en":"coffee","cat":"Food & Drink"},{"jp":"水","reading":"みず","romaji":"mizu","en":"water","cat":"Food & Drink"},{"jp":"朝ごはん","reading":"あさごはん","romaji":"asagohan","en":"breakfast","cat":"Food & Drink"},{"jp":"昼ごはん","reading":"ひるごはん","romaji":"hirugohan","en":"lunch","cat":"Food & Drink"},{"jp":"晩ごはん","reading":"ばんごはん","romaji":"bangohan","en":"dinner","cat":"Food & Drink"},{"jp":"銀行","reading":"ぎんこう","romaji":"ginkō","en":"bank","cat":"Places"},{"jp":"コンビニ","reading":"こんびに","romaji":"konbini","en":"convenience store","cat":"Places"},{"jp":"トイレ","reading":"といれ","romaji":"toire","en":"toilet; restroom","cat":"Places"},{"jp":"図書館","reading":"としょかん","romaji":"toshokan","en":"library","cat":"Places"},{"jp":"郵便局","reading":"ゆうびんきょく","romaji":"yūbinkyoku","en":"post office","cat":"Places"},{"jp":"レストラン","reading":"れすとらん","romaji":"resutoran","en":"restaurant","cat":"Places"},{"jp":"〜円","reading":"〜えん","romaji":"…en","en":"… yen","cat":"Money"},{"jp":"高い","reading":"たかい","romaji":"takai","en":"expensive; high","cat":"Money"},{"jp":"安い","reading":"やすい","romaji":"yasui","en":"cheap; inexpensive","cat":"Money"},{"jp":"いくら","reading":"いくら","romaji":"ikura","en":"how much","cat":"Money"},{"jp":"〜をください","reading":"〜をください","romaji":"…o kudasai","en":"Please give me …","cat":"Expressions"},{"jp":"どうぞ","reading":"どうぞ","romaji":"dōzo","en":"Here it is.; Please.","cat":"Expressions"},{"jp":"どうも","reading":"どうも","romaji":"dōmo","en":"Thanks.","cat":"Expressions"},{"jp":"ありがとう","reading":"ありがとう","romaji":"arigatō","en":"Thank you.","cat":"Expressions"}]},{"lesson":3,"title":"Making a Date","titleJp":"デートの やくそく","words":[{"jp":"行く","reading":"いく","romaji":"iku","en":"to go","cat":"Verbs"},{"jp":"帰る","reading":"かえる","romaji":"kaeru","en":"to go back; to return","cat":"Verbs"},{"jp":"聞く","reading":"きく","romaji":"kiku","en":"to listen; to hear","cat":"Verbs"},{"jp":"飲む","reading":"のむ","romaji":"nomu","en":"to drink","cat":"Verbs"},{"jp":"話す","reading":"はなす","romaji":"hanasu","en":"to speak; to talk","cat":"Verbs"},{"jp":"読む","reading":"よむ","romaji":"yomu","en":"to read","cat":"Verbs"},{"jp":"起きる","reading":"おきる","romaji":"okiru","en":"to get up","cat":"Verbs"},{"jp":"教える","reading":"おしえる","romaji":"oshieru","en":"to teach; to instruct","cat":"Verbs"},{"jp":"寝る","reading":"ねる","romaji":"neru","en":"to sleep; to go to sleep","cat":"Verbs"},{"jp":"見る","reading":"みる","romaji":"miru","en":"to see; to look at; to watch","cat":"Verbs"},{"jp":"来る","reading":"くる","romaji":"kuru","en":"to come","cat":"Verbs"},{"jp":"する","reading":"する","romaji":"suru","en":"to do","cat":"Verbs"},{"jp":"勉強する","reading":"べんきょうする","romaji":"benkyō suru","en":"to study","cat":"Verbs"},{"jp":"いい","reading":"いい","romaji":"ii","en":"good","cat":"Adjectives"},{"jp":"早い","reading":"はやい","romaji":"hayai","en":"early","cat":"Adjectives"},{"jp":"あまり","reading":"あまり","romaji":"amari","en":"not much (with negative)","cat":"Adverbs"},{"jp":"全然","reading":"ぜんぜん","romaji":"zenzen","en":"not at all (with negative)","cat":"Adverbs"},{"jp":"大体","reading":"だいたい","romaji":"daitai","en":"usually","cat":"Adverbs"},{"jp":"たくさん","reading":"たくさん","romaji":"takusan","en":"a lot","cat":"Adverbs"},{"jp":"少し","reading":"すこし","romaji":"sukoshi","en":"a little","cat":"Adverbs"},{"jp":"時々","reading":"ときどき","romaji":"tokidoki","en":"sometimes","cat":"Adverbs"},{"jp":"よく","reading":"よく","romaji":"yoku","en":"often; well","cat":"Adverbs"},{"jp":"でも","reading":"でも","romaji":"demo","en":"but","cat":"Expressions"},{"jp":"どうですか","reading":"どうですか","romaji":"dō desu ka","en":"How about …?; How is …?","cat":"Expressions"},{"jp":"〜ませんか","reading":"〜ませんか","romaji":"…masen ka","en":"Won't you …?; Would you like to …?","cat":"Expressions"},{"jp":"今日","reading":"きょう","romaji":"kyō","en":"today","cat":"Time"},{"jp":"明日","reading":"あした","romaji":"ashita","en":"tomorrow","cat":"Time"},{"jp":"昨日","reading":"きのう","romaji":"kinō","en":"yesterday","cat":"Time"},{"jp":"今晩","reading":"こんばん","romaji":"konban","en":"tonight","cat":"Time"},{"jp":"朝","reading":"あさ","romaji":"asa","en":"morning","cat":"Time"},{"jp":"晩","reading":"ばん","romaji":"ban","en":"evening","cat":"Time"},{"jp":"夜","reading":"よる","romaji":"yoru","en":"night","cat":"Time"},{"jp":"毎日","reading":"まいにち","romaji":"mainichi","en":"every day","cat":"Time"},{"jp":"毎晩","reading":"まいばん","romaji":"maiban","en":"every night","cat":"Time"},{"jp":"週末","reading":"しゅうまつ","romaji":"shūmatsu","en":"weekend","cat":"Time"},{"jp":"月曜日","reading":"げつようび","romaji":"getsuyōbi","en":"Monday","cat":"Time"},{"jp":"火曜日","reading":"かようび","romaji":"kayōbi","en":"Tuesday","cat":"Time"},{"jp":"水曜日","reading":"すいようび","romaji":"suiyōbi","en":"Wednesday","cat":"Time"},{"jp":"木曜日","reading":"もくようび","romaji":"mokuyōbi","en":"Thursday","cat":"Time"},{"jp":"金曜日","reading":"きんようび","romaji":"kin'yōbi","en":"Friday","cat":"Time"},{"jp":"土曜日","reading":"どようび","romaji":"doyōbi","en":"Saturday","cat":"Time"},{"jp":"日曜日","reading":"にちようび","romaji":"nichiyōbi","en":"Sunday","cat":"Time"},{"jp":"〜時ごろ","reading":"〜じごろ","romaji":"…ji goro","en":"at about … o'clock","cat":"Time"},{"jp":"映画","reading":"えいが","romaji":"eiga","en":"movie","cat":"Nouns"},{"jp":"音楽","reading":"おんがく","romaji":"ongaku","en":"music","cat":"Nouns"},{"jp":"雑誌","reading":"ざっし","romaji":"zasshi","en":"magazine","cat":"Nouns"},{"jp":"スポーツ","reading":"すぽーつ","romaji":"supōtsu","en":"sports","cat":"Nouns"},{"jp":"デート","reading":"でーと","romaji":"dēto","en":"date (romantic, not calendar)","cat":"Nouns"},{"jp":"テニス","reading":"てにす","romaji":"tenisu","en":"tennis","cat":"Nouns"},{"jp":"テレビ","reading":"てれび","romaji":"terebi","en":"TV","cat":"Nouns"},{"jp":"アイスクリーム","reading":"あいすくりーむ","romaji":"aisukurīmu","en":"ice cream","cat":"Nouns"},{"jp":"朝ごはん","reading":"あさごはん","romaji":"asagohan","en":"breakfast","cat":"Nouns"},{"jp":"お酒","reading":"おさけ","romaji":"osake","en":"sake; alcohol","cat":"Nouns"},{"jp":"お茶","reading":"おちゃ","romaji":"ocha","en":"green tea","cat":"Nouns"},{"jp":"コーヒー","reading":"こーひー","romaji":"kōhī","en":"coffee","cat":"Nouns"},{"jp":"水","reading":"みず","romaji":"mizu","en":"water","cat":"Nouns"},{"jp":"家","reading":"いえ","romaji":"ie","en":"house; home","cat":"Nouns"},{"jp":"うち","reading":"うち","romaji":"uchi","en":"home; house; my place","cat":"Nouns"},{"jp":"学校","reading":"がっこう","romaji":"gakkō","en":"school","cat":"Nouns"}]},{"lesson":4,"title":"The First Date","titleJp":"はじめての デート","words":[{"jp":"ある","reading":"ある","romaji":"aru","en":"to exist (things)","cat":"Verbs"},{"jp":"いる","reading":"いる","romaji":"iru","en":"to exist (people/animals)","cat":"Verbs"},{"jp":"買う","reading":"かう","romaji":"kau","en":"to buy","cat":"Verbs"},{"jp":"撮る","reading":"とる","romaji":"toru","en":"to take (a photo)","cat":"Verbs"},{"jp":"待つ","reading":"まつ","romaji":"matsu","en":"to wait","cat":"Verbs"},{"jp":"わかる","reading":"わかる","romaji":"wakaru","en":"to understand","cat":"Verbs"},{"jp":"会う","reading":"あう","romaji":"au","en":"to meet","cat":"Verbs"},{"jp":"遊ぶ","reading":"あそぶ","romaji":"asobu","en":"to play; to hang out","cat":"Verbs"},{"jp":"急ぐ","reading":"いそぐ","romaji":"isogu","en":"to hurry","cat":"Verbs"},{"jp":"入る","reading":"はいる","romaji":"hairu","en":"to enter","cat":"Verbs"},{"jp":"出る","reading":"でる","romaji":"deru","en":"to go out; to leave","cat":"Verbs"},{"jp":"働く","reading":"はたらく","romaji":"hataraku","en":"to work","cat":"Verbs"},{"jp":"休む","reading":"やすむ","romaji":"yasumu","en":"to rest; to be absent","cat":"Verbs"},{"jp":"出かける","reading":"でかける","romaji":"dekakeru","en":"to go out","cat":"Verbs"},{"jp":"右","reading":"みぎ","romaji":"migi","en":"right","cat":"Location"},{"jp":"左","reading":"ひだり","romaji":"hidari","en":"left","cat":"Location"},{"jp":"前","reading":"まえ","romaji":"mae","en":"front; before","cat":"Location"},{"jp":"後ろ","reading":"うしろ","romaji":"ushiro","en":"back; behind","cat":"Location"},{"jp":"中","reading":"なか","romaji":"naka","en":"inside","cat":"Location"},{"jp":"上","reading":"うえ","romaji":"ue","en":"above; on top","cat":"Location"},{"jp":"下","reading":"した","romaji":"shita","en":"below; under","cat":"Location"},{"jp":"近く","reading":"ちかく","romaji":"chikaku","en":"nearby","cat":"Location"},{"jp":"隣","reading":"となり","romaji":"tonari","en":"next to","cat":"Location"},{"jp":"間","reading":"あいだ","romaji":"aida","en":"between","cat":"Location"},{"jp":"ここ","reading":"ここ","romaji":"koko","en":"here","cat":"Location"},{"jp":"そこ","reading":"そこ","romaji":"soko","en":"there","cat":"Location"},{"jp":"あそこ","reading":"あそこ","romaji":"asoko","en":"over there","cat":"Location"},{"jp":"どこ","reading":"どこ","romaji":"doko","en":"where","cat":"Location"},{"jp":"喫茶店","reading":"きっさてん","romaji":"kissaten","en":"coffee shop","cat":"Places"},{"jp":"銀行","reading":"ぎんこう","romaji":"ginkō","en":"bank","cat":"Places"},{"jp":"図書館","reading":"としょかん","romaji":"toshokan","en":"library","cat":"Places"},{"jp":"病院","reading":"びょういん","romaji":"byōin","en":"hospital","cat":"Places"},{"jp":"本屋","reading":"ほんや","romaji":"hon'ya","en":"bookstore","cat":"Places"},{"jp":"町","reading":"まち","romaji":"machi","en":"town; city","cat":"Places"},{"jp":"郵便局","reading":"ゆうびんきょく","romaji":"yūbinkyoku","en":"post office","cat":"Places"},{"jp":"映画館","reading":"えいがかん","romaji":"eigakan","en":"movie theater","cat":"Places"},{"jp":"学校","reading":"がっこう","romaji":"gakkō","en":"school","cat":"Places"},{"jp":"駅","reading":"えき","romaji":"eki","en":"station","cat":"Places"},{"jp":"公園","reading":"こうえん","romaji":"kōen","en":"park","cat":"Places"},{"jp":"スーパー","reading":"すーぱー","romaji":"sūpā","en":"supermarket","cat":"Places"},{"jp":"レストラン","reading":"れすとらん","romaji":"resutoran","en":"restaurant","cat":"Places"},{"jp":"今日","reading":"きょう","romaji":"kyō","en":"today","cat":"Time"},{"jp":"明日","reading":"あした","romaji":"ashita","en":"tomorrow","cat":"Time"},{"jp":"昨日","reading":"きのう","romaji":"kinō","en":"yesterday","cat":"Time"},{"jp":"先週","reading":"せんしゅう","romaji":"senshū","en":"last week","cat":"Time"},{"jp":"来週","reading":"らいしゅう","romaji":"raishū","en":"next week","cat":"Time"},{"jp":"今週","reading":"こんしゅう","romaji":"konshū","en":"this week","cat":"Time"},{"jp":"写真","reading":"しゃしん","romaji":"shashin","en":"photograph","cat":"Things"},{"jp":"手紙","reading":"てがみ","romaji":"tegami","en":"letter","cat":"Things"},{"jp":"新聞","reading":"しんぶん","romaji":"shinbun","en":"newspaper","cat":"Things"},{"jp":"辞書","reading":"じしょ","romaji":"jisho","en":"dictionary","cat":"Things"},{"jp":"切符","reading":"きっぷ","romaji":"kippu","en":"ticket","cat":"Things"},{"jp":"お金","reading":"おかね","romaji":"okane","en":"money","cat":"Things"},{"jp":"傘","reading":"かさ","romaji":"kasa","en":"umbrella","cat":"Things"},{"jp":"自転車","reading":"じてんしゃ","romaji":"jitensha","en":"bicycle","cat":"Things"},{"jp":"車","reading":"くるま","romaji":"kuruma","en":"car","cat":"Things"},{"jp":"たくさん","reading":"たくさん","romaji":"takusan","en":"a lot","cat":"Expressions"},{"jp":"すみません","reading":"すみません","romaji":"sumimasen","en":"excuse me; sorry","cat":"Expressions"},{"jp":"お願いします","reading":"おねがいします","romaji":"onegai shimasu","en":"please (request)","cat":"Expressions"}]},{"lesson":5,"title":"A Trip to Okinawa","titleJp":"おきなわへの りょこう","words":[{"jp":"新しい","reading":"あたらしい","romaji":"atarashii","en":"new","cat":"I-Adjectives"},{"jp":"暑い","reading":"あつい","romaji":"atsui","en":"hot (weather)","cat":"I-Adjectives"},{"jp":"忙しい","reading":"いそがしい","romaji":"isogashii","en":"busy","cat":"I-Adjectives"},{"jp":"大きい","reading":"おおきい","romaji":"ōkii","en":"big","cat":"I-Adjectives"},{"jp":"面白い","reading":"おもしろい","romaji":"omoshiroi","en":"interesting; funny","cat":"I-Adjectives"},{"jp":"かっこいい","reading":"かっこいい","romaji":"kakkoii","en":"good-looking; cool","cat":"I-Adjectives"},{"jp":"怖い","reading":"こわい","romaji":"kowai","en":"scary","cat":"I-Adjectives"},{"jp":"寒い","reading":"さむい","romaji":"samui","en":"cold (weather)","cat":"I-Adjectives"},{"jp":"楽しい","reading":"たのしい","romaji":"tanoshii","en":"fun","cat":"I-Adjectives"},{"jp":"小さい","reading":"ちいさい","romaji":"chiisai","en":"small","cat":"I-Adjectives"},{"jp":"つまらない","reading":"つまらない","romaji":"tsumaranai","en":"boring","cat":"I-Adjectives"},{"jp":"古い","reading":"ふるい","romaji":"furui","en":"old (things)","cat":"I-Adjectives"},{"jp":"難しい","reading":"むずかしい","romaji":"muzukashii","en":"difficult","cat":"I-Adjectives"},{"jp":"安い","reading":"やすい","romaji":"yasui","en":"cheap","cat":"I-Adjectives"},{"jp":"高い","reading":"たかい","romaji":"takai","en":"expensive; tall","cat":"I-Adjectives"},{"jp":"近い","reading":"ちかい","romaji":"chikai","en":"near","cat":"I-Adjectives"},{"jp":"遠い","reading":"とおい","romaji":"tōi","en":"far","cat":"I-Adjectives"},{"jp":"美味しい","reading":"おいしい","romaji":"oishii","en":"delicious","cat":"I-Adjectives"},{"jp":"嬉しい","reading":"うれしい","romaji":"ureshii","en":"happy; glad","cat":"I-Adjectives"},{"jp":"痛い","reading":"いたい","romaji":"itai","en":"painful","cat":"I-Adjectives"},{"jp":"嫌い","reading":"きらい","romaji":"kirai","en":"disliked","cat":"Na-Adjectives"},{"jp":"きれい","reading":"きれい","romaji":"kirei","en":"pretty; clean","cat":"Na-Adjectives"},{"jp":"元気","reading":"げんき","romaji":"genki","en":"energetic; healthy","cat":"Na-Adjectives"},{"jp":"静か","reading":"しずか","romaji":"shizuka","en":"quiet","cat":"Na-Adjectives"},{"jp":"好き","reading":"すき","romaji":"suki","en":"liked; fond of","cat":"Na-Adjectives"},{"jp":"大好き","reading":"だいすき","romaji":"daisuki","en":"very fond of","cat":"Na-Adjectives"},{"jp":"にぎやか","reading":"にぎやか","romaji":"nigiyaka","en":"lively","cat":"Na-Adjectives"},{"jp":"暇","reading":"ひま","romaji":"hima","en":"free (time); not busy","cat":"Na-Adjectives"},{"jp":"便利","reading":"べんり","romaji":"benri","en":"convenient","cat":"Na-Adjectives"},{"jp":"有名","reading":"ゆうめい","romaji":"yūmei","en":"famous","cat":"Na-Adjectives"},{"jp":"簡単","reading":"かんたん","romaji":"kantan","en":"easy; simple","cat":"Na-Adjectives"},{"jp":"親切","reading":"しんせつ","romaji":"shinsetsu","en":"kind","cat":"Na-Adjectives"},{"jp":"大丈夫","reading":"だいじょうぶ","romaji":"daijōbu","en":"all right; okay","cat":"Na-Adjectives"},{"jp":"上手","reading":"じょうず","romaji":"jōzu","en":"skillful; good at","cat":"Na-Adjectives"},{"jp":"海","reading":"うみ","romaji":"umi","en":"sea","cat":"Nouns"},{"jp":"島","reading":"しま","romaji":"shima","en":"island","cat":"Nouns"},{"jp":"飛行機","reading":"ひこうき","romaji":"hikōki","en":"airplane","cat":"Nouns"},{"jp":"旅行","reading":"りょこう","romaji":"ryokō","en":"trip; travel","cat":"Nouns"},{"jp":"お土産","reading":"おみやげ","romaji":"omiyage","en":"souvenir","cat":"Nouns"},{"jp":"天気","reading":"てんき","romaji":"tenki","en":"weather","cat":"Nouns"},{"jp":"雨","reading":"あめ","romaji":"ame","en":"rain","cat":"Nouns"},{"jp":"雪","reading":"ゆき","romaji":"yuki","en":"snow","cat":"Nouns"},{"jp":"夏","reading":"なつ","romaji":"natsu","en":"summer","cat":"Nouns"},{"jp":"冬","reading":"ふゆ","romaji":"fuyu","en":"winter","cat":"Nouns"},{"jp":"魚","reading":"さかな","romaji":"sakana","en":"fish","cat":"Nouns"},{"jp":"歌","reading":"うた","romaji":"uta","en":"song","cat":"Nouns"},{"jp":"映画","reading":"えいが","romaji":"eiga","en":"movie","cat":"Nouns"},{"jp":"音楽","reading":"おんがく","romaji":"ongaku","en":"music","cat":"Nouns"},{"jp":"泳ぐ","reading":"およぐ","romaji":"oyogu","en":"to swim","cat":"Verbs"},{"jp":"聞く","reading":"きく","romaji":"kiku","en":"to listen; to ask","cat":"Verbs"},{"jp":"乗る","reading":"のる","romaji":"noru","en":"to ride; to get on","cat":"Verbs"},{"jp":"やる","reading":"やる","romaji":"yaru","en":"to do","cat":"Verbs"},{"jp":"借りる","reading":"かりる","romaji":"kariru","en":"to borrow","cat":"Verbs"},{"jp":"教える","reading":"おしえる","romaji":"oshieru","en":"to teach; to tell","cat":"Verbs"},{"jp":"忘れる","reading":"わすれる","romaji":"wasureru","en":"to forget","cat":"Verbs"},{"jp":"降りる","reading":"おりる","romaji":"oriru","en":"to get off","cat":"Verbs"},{"jp":"一緒に","reading":"いっしょに","romaji":"issho ni","en":"together","cat":"Expressions"},{"jp":"すごく","reading":"すごく","romaji":"sugoku","en":"very; extremely","cat":"Expressions"},{"jp":"ゆっくり","reading":"ゆっくり","romaji":"yukkuri","en":"slowly; leisurely","cat":"Expressions"},{"jp":"どうして","reading":"どうして","romaji":"dōshite","en":"why","cat":"Expressions"}]},{"lesson":6,"title":"A Day in Robert's Life","titleJp":"ロバートさんの いちにち","words":[{"jp":"遊ぶ","reading":"あそぶ","romaji":"asobu","en":"to play; to hang out","cat":"Verbs"},{"jp":"急ぐ","reading":"いそぐ","romaji":"isogu","en":"to hurry","cat":"Verbs"},{"jp":"お風呂に入る","reading":"おふろにはいる","romaji":"ofuro ni hairu","en":"to take a bath","cat":"Verbs"},{"jp":"返す","reading":"かえす","romaji":"kaesu","en":"to return (something)","cat":"Verbs"},{"jp":"消す","reading":"けす","romaji":"kesu","en":"to turn off; to erase","cat":"Verbs"},{"jp":"座る","reading":"すわる","romaji":"suwaru","en":"to sit down","cat":"Verbs"},{"jp":"立つ","reading":"たつ","romaji":"tatsu","en":"to stand up","cat":"Verbs"},{"jp":"使う","reading":"つかう","romaji":"tsukau","en":"to use","cat":"Verbs"},{"jp":"手伝う","reading":"てつだう","romaji":"tetsudau","en":"to help","cat":"Verbs"},{"jp":"入る","reading":"はいる","romaji":"hairu","en":"to enter","cat":"Verbs"},{"jp":"持つ","reading":"もつ","romaji":"motsu","en":"to hold; to carry","cat":"Verbs"},{"jp":"開ける","reading":"あける","romaji":"akeru","en":"to open","cat":"Verbs"},{"jp":"閉める","reading":"しめる","romaji":"shimeru","en":"to close","cat":"Verbs"},{"jp":"シャワーを浴びる","reading":"しゃわーをあびる","romaji":"shawā o abiru","en":"to take a shower","cat":"Verbs"},{"jp":"つける","reading":"つける","romaji":"tsukeru","en":"to turn on","cat":"Verbs"},{"jp":"電話する","reading":"でんわする","romaji":"denwa suru","en":"to make a phone call","cat":"Verbs"},{"jp":"持ってくる","reading":"もってくる","romaji":"motte kuru","en":"to bring (a thing)","cat":"Verbs"},{"jp":"持って行く","reading":"もっていく","romaji":"motte iku","en":"to take (a thing)","cat":"Verbs"},{"jp":"掃除する","reading":"そうじする","romaji":"sōji suru","en":"to clean","cat":"Verbs"},{"jp":"洗濯する","reading":"せんたくする","romaji":"sentaku suru","en":"to do laundry","cat":"Verbs"},{"jp":"料理する","reading":"りょうりする","romaji":"ryōri suru","en":"to cook","cat":"Verbs"},{"jp":"勉強する","reading":"べんきょうする","romaji":"benkyō suru","en":"to study","cat":"Verbs"},{"jp":"忘れる","reading":"わすれる","romaji":"wasureru","en":"to forget","cat":"Verbs"},{"jp":"覚える","reading":"おぼえる","romaji":"oboeru","en":"to memorize; to remember","cat":"Verbs"},{"jp":"お金","reading":"おかね","romaji":"okane","en":"money","cat":"Nouns"},{"jp":"お風呂","reading":"おふろ","romaji":"ofuro","en":"bath","cat":"Nouns"},{"jp":"漢字","reading":"かんじ","romaji":"kanji","en":"kanji","cat":"Nouns"},{"jp":"教科書","reading":"きょうかしょ","romaji":"kyōkasho","en":"textbook","cat":"Nouns"},{"jp":"シャワー","reading":"しゃわー","romaji":"shawā","en":"shower","cat":"Nouns"},{"jp":"電気","reading":"でんき","romaji":"denki","en":"electricity; light","cat":"Nouns"},{"jp":"電車","reading":"でんしゃ","romaji":"densha","en":"train","cat":"Nouns"},{"jp":"荷物","reading":"にもつ","romaji":"nimotsu","en":"luggage; baggage","cat":"Nouns"},{"jp":"パソコン","reading":"ぱそこん","romaji":"pasokon","en":"computer","cat":"Nouns"},{"jp":"窓","reading":"まど","romaji":"mado","en":"window","cat":"Nouns"},{"jp":"夜","reading":"よる","romaji":"yoru","en":"night","cat":"Nouns"},{"jp":"来年","reading":"らいねん","romaji":"rainen","en":"next year","cat":"Nouns"},{"jp":"去年","reading":"きょねん","romaji":"kyonen","en":"last year","cat":"Nouns"},{"jp":"時間","reading":"じかん","romaji":"jikan","en":"time","cat":"Nouns"},{"jp":"仕事","reading":"しごと","romaji":"shigoto","en":"work; job","cat":"Nouns"},{"jp":"家","reading":"いえ","romaji":"ie","en":"house; home","cat":"Nouns"},{"jp":"部屋","reading":"へや","romaji":"heya","en":"room","cat":"Nouns"},{"jp":"台所","reading":"だいどころ","romaji":"daidokoro","en":"kitchen","cat":"Nouns"},{"jp":"庭","reading":"にわ","romaji":"niwa","en":"garden","cat":"Nouns"},{"jp":"車","reading":"くるま","romaji":"kuruma","en":"car","cat":"Nouns"},{"jp":"自転車","reading":"じてんしゃ","romaji":"jitensha","en":"bicycle","cat":"Nouns"},{"jp":"服","reading":"ふく","romaji":"fuku","en":"clothes","cat":"Nouns"},{"jp":"眼鏡","reading":"めがね","romaji":"megane","en":"glasses","cat":"Nouns"},{"jp":"切符","reading":"きっぷ","romaji":"kippu","en":"ticket","cat":"Nouns"},{"jp":"後で","reading":"あとで","romaji":"ato de","en":"later","cat":"Adverbs & Expressions"},{"jp":"遅く","reading":"おそく","romaji":"osoku","en":"late","cat":"Adverbs & Expressions"},{"jp":"すぐ","reading":"すぐ","romaji":"sugu","en":"right away","cat":"Adverbs & Expressions"},{"jp":"ゆっくり","reading":"ゆっくり","romaji":"yukkuri","en":"slowly; leisurely","cat":"Adverbs & Expressions"},{"jp":"一緒に","reading":"いっしょに","romaji":"issho ni","en":"together","cat":"Adverbs & Expressions"},{"jp":"たくさん","reading":"たくさん","romaji":"takusan","en":"a lot","cat":"Adverbs & Expressions"},{"jp":"少し","reading":"すこし","romaji":"sukoshi","en":"a little","cat":"Adverbs & Expressions"},{"jp":"時々","reading":"ときどき","romaji":"tokidoki","en":"sometimes","cat":"Adverbs & Expressions"},{"jp":"よく","reading":"よく","romaji":"yoku","en":"often; well","cat":"Adverbs & Expressions"},{"jp":"あまり","reading":"あまり","romaji":"amari","en":"not very (with negative)","cat":"Adverbs & Expressions"},{"jp":"全然","reading":"ぜんぜん","romaji":"zenzen","en":"not at all (with negative)","cat":"Adverbs & Expressions"},{"jp":"毎日","reading":"まいにち","romaji":"mainichi","en":"every day","cat":"Adverbs & Expressions"}]},{"lesson":7,"title":"Family Picture","titleJp":"かぞくの しゃしん","words":[{"jp":"頭","reading":"あたま","romaji":"atama","en":"head","cat":"Body"},{"jp":"顔","reading":"かお","romaji":"kao","en":"face","cat":"Body"},{"jp":"目","reading":"め","romaji":"me","en":"eye","cat":"Body"},{"jp":"耳","reading":"みみ","romaji":"mimi","en":"ear","cat":"Body"},{"jp":"鼻","reading":"はな","romaji":"hana","en":"nose","cat":"Body"},{"jp":"口","reading":"くち","romaji":"kuchi","en":"mouth","cat":"Body"},{"jp":"歯","reading":"は","romaji":"ha","en":"tooth","cat":"Body"},{"jp":"髪","reading":"かみ","romaji":"kami","en":"hair","cat":"Body"},{"jp":"手","reading":"て","romaji":"te","en":"hand","cat":"Body"},{"jp":"足","reading":"あし","romaji":"ashi","en":"foot; leg","cat":"Body"},{"jp":"体","reading":"からだ","romaji":"karada","en":"body","cat":"Body"},{"jp":"家族","reading":"かぞく","romaji":"kazoku","en":"family","cat":"Family"},{"jp":"父","reading":"ちち","romaji":"chichi","en":"(my) father","cat":"Family"},{"jp":"母","reading":"はは","romaji":"haha","en":"(my) mother","cat":"Family"},{"jp":"兄","reading":"あに","romaji":"ani","en":"(my) older brother","cat":"Family"},{"jp":"姉","reading":"あね","romaji":"ane","en":"(my) older sister","cat":"Family"},{"jp":"弟","reading":"おとうと","romaji":"otōto","en":"younger brother","cat":"Family"},{"jp":"妹","reading":"いもうと","romaji":"imōto","en":"younger sister","cat":"Family"},{"jp":"祖父","reading":"そふ","romaji":"sofu","en":"grandfather","cat":"Family"},{"jp":"祖母","reading":"そぼ","romaji":"sobo","en":"grandmother","cat":"Family"},{"jp":"両親","reading":"りょうしん","romaji":"ryōshin","en":"parents","cat":"Family"},{"jp":"息子","reading":"むすこ","romaji":"musuko","en":"son","cat":"Family"},{"jp":"娘","reading":"むすめ","romaji":"musume","en":"daughter","cat":"Family"},{"jp":"子供","reading":"こども","romaji":"kodomo","en":"child","cat":"Family"},{"jp":"赤ちゃん","reading":"あかちゃん","romaji":"akachan","en":"baby","cat":"Family"},{"jp":"服","reading":"ふく","romaji":"fuku","en":"clothes","cat":"Clothing"},{"jp":"シャツ","reading":"しゃつ","romaji":"shatsu","en":"shirt","cat":"Clothing"},{"jp":"ズボン","reading":"ずぼん","romaji":"zubon","en":"pants","cat":"Clothing"},{"jp":"スカート","reading":"すかーと","romaji":"sukāto","en":"skirt","cat":"Clothing"},{"jp":"靴","reading":"くつ","romaji":"kutsu","en":"shoes","cat":"Clothing"},{"jp":"帽子","reading":"ぼうし","romaji":"bōshi","en":"hat; cap","cat":"Clothing"},{"jp":"眼鏡","reading":"めがね","romaji":"megane","en":"glasses","cat":"Clothing"},{"jp":"時計","reading":"とけい","romaji":"tokei","en":"watch; clock","cat":"Clothing"},{"jp":"かばん","reading":"かばん","romaji":"kaban","en":"bag","cat":"Clothing"},{"jp":"着物","reading":"きもの","romaji":"kimono","en":"kimono","cat":"Clothing"},{"jp":"背が高い","reading":"せがたかい","romaji":"se ga takai","en":"tall (in height)","cat":"Adjectives"},{"jp":"背が低い","reading":"せがひくい","romaji":"se ga hikui","en":"short (in height)","cat":"Adjectives"},{"jp":"髪が長い","reading":"かみがながい","romaji":"kami ga nagai","en":"long hair","cat":"Adjectives"},{"jp":"髪が短い","reading":"かみがみじかい","romaji":"kami ga mijikai","en":"short hair","cat":"Adjectives"},{"jp":"かわいい","reading":"かわいい","romaji":"kawaii","en":"cute","cat":"Adjectives"},{"jp":"かっこいい","reading":"かっこいい","romaji":"kakkoii","en":"good-looking; cool","cat":"Adjectives"},{"jp":"きれい","reading":"きれい","romaji":"kirei","en":"pretty; clean","cat":"Adjectives"},{"jp":"若い","reading":"わかい","romaji":"wakai","en":"young","cat":"Adjectives"},{"jp":"太っている","reading":"ふとっている","romaji":"futotte iru","en":"overweight","cat":"Adjectives"},{"jp":"痩せている","reading":"やせている","romaji":"yasete iru","en":"thin","cat":"Adjectives"},{"jp":"頭がいい","reading":"あたまがいい","romaji":"atama ga ii","en":"smart","cat":"Adjectives"},{"jp":"親切","reading":"しんせつ","romaji":"shinsetsu","en":"kind","cat":"Adjectives"},{"jp":"歌う","reading":"うたう","romaji":"utau","en":"to sing","cat":"Verbs"},{"jp":"かぶる","reading":"かぶる","romaji":"kaburu","en":"to put on (a hat)","cat":"Verbs"},{"jp":"はく","reading":"はく","romaji":"haku","en":"to put on (pants/shoes)","cat":"Verbs"},{"jp":"着る","reading":"きる","romaji":"kiru","en":"to wear","cat":"Verbs"},{"jp":"知る","reading":"しる","romaji":"shiru","en":"to know","cat":"Verbs"},{"jp":"住む","reading":"すむ","romaji":"sumu","en":"to live (reside)","cat":"Verbs"},{"jp":"働く","reading":"はたらく","romaji":"hataraku","en":"to work","cat":"Verbs"},{"jp":"結婚する","reading":"けっこんする","romaji":"kekkon suru","en":"to get married","cat":"Verbs"},{"jp":"生まれる","reading":"うまれる","romaji":"umareru","en":"to be born","cat":"Verbs"},{"jp":"教える","reading":"おしえる","romaji":"oshieru","en":"to teach; to tell","cat":"Verbs"},{"jp":"持ってくる","reading":"もってくる","romaji":"motte kuru","en":"to bring (a thing)","cat":"Verbs"},{"jp":"連れてくる","reading":"つれてくる","romaji":"tsurete kuru","en":"to bring (a person)","cat":"Verbs"}]},{"lesson":8,"title":"Barbecue","titleJp":"バーベキュー","words":[{"jp":"洗う","reading":"あらう","romaji":"arau","en":"to wash","cat":"Verbs"},{"jp":"言う","reading":"いう","romaji":"iu","en":"to say","cat":"Verbs"},{"jp":"いる","reading":"いる","romaji":"iru","en":"to need","cat":"Verbs"},{"jp":"遅くなる","reading":"おそくなる","romaji":"osoku naru","en":"to be late","cat":"Verbs"},{"jp":"思う","reading":"おもう","romaji":"omou","en":"to think","cat":"Verbs"},{"jp":"切る","reading":"きる","romaji":"kiru","en":"to cut","cat":"Verbs"},{"jp":"作る","reading":"つくる","romaji":"tsukuru","en":"to make","cat":"Verbs"},{"jp":"捨てる","reading":"すてる","romaji":"suteru","en":"to throw away","cat":"Verbs"},{"jp":"始める","reading":"はじめる","romaji":"hajimeru","en":"to begin","cat":"Verbs"},{"jp":"頑張る","reading":"がんばる","romaji":"ganbaru","en":"to do one's best","cat":"Verbs"},{"jp":"泣く","reading":"なく","romaji":"naku","en":"to cry","cat":"Verbs"},{"jp":"笑う","reading":"わらう","romaji":"warau","en":"to laugh; to smile","cat":"Verbs"},{"jp":"怒る","reading":"おこる","romaji":"okoru","en":"to get angry","cat":"Verbs"},{"jp":"雨","reading":"あめ","romaji":"ame","en":"rain","cat":"Nouns"},{"jp":"会社員","reading":"かいしゃいん","romaji":"kaishain","en":"company employee","cat":"Nouns"},{"jp":"紙","reading":"かみ","romaji":"kami","en":"paper","cat":"Nouns"},{"jp":"切符","reading":"きっぷ","romaji":"kippu","en":"ticket","cat":"Nouns"},{"jp":"今日","reading":"きょう","romaji":"kyō","en":"today","cat":"Nouns"},{"jp":"ご飯","reading":"ごはん","romaji":"gohan","en":"rice; meal","cat":"Nouns"},{"jp":"今月","reading":"こんげつ","romaji":"kongetsu","en":"this month","cat":"Nouns"},{"jp":"来月","reading":"らいげつ","romaji":"raigetsu","en":"next month","cat":"Nouns"},{"jp":"先月","reading":"せんげつ","romaji":"sengetsu","en":"last month","cat":"Nouns"},{"jp":"仕事","reading":"しごと","romaji":"shigoto","en":"work; job","cat":"Nouns"},{"jp":"宿題","reading":"しゅくだい","romaji":"shukudai","en":"homework","cat":"Nouns"},{"jp":"天気","reading":"てんき","romaji":"tenki","en":"weather","cat":"Nouns"},{"jp":"飲み物","reading":"のみもの","romaji":"nomimono","en":"drink","cat":"Nouns"},{"jp":"パーティー","reading":"ぱーてぃー","romaji":"pātī","en":"party","cat":"Nouns"},{"jp":"バーベキュー","reading":"ばーべきゅー","romaji":"bābekyū","en":"barbecue","cat":"Nouns"},{"jp":"箸","reading":"はし","romaji":"hashi","en":"chopsticks","cat":"Nouns"},{"jp":"ホームステイ","reading":"ほーむすてい","romaji":"hōmusutei","en":"homestay","cat":"Nouns"},{"jp":"お金","reading":"おかね","romaji":"okane","en":"money","cat":"Nouns"},{"jp":"漢字","reading":"かんじ","romaji":"kanji","en":"kanji","cat":"Nouns"},{"jp":"教科書","reading":"きょうかしょ","romaji":"kyōkasho","en":"textbook","cat":"Nouns"},{"jp":"電気","reading":"でんき","romaji":"denki","en":"electricity; light","cat":"Nouns"},{"jp":"電車","reading":"でんしゃ","romaji":"densha","en":"train","cat":"Nouns"},{"jp":"荷物","reading":"にもつ","romaji":"nimotsu","en":"luggage","cat":"Nouns"},{"jp":"窓","reading":"まど","romaji":"mado","en":"window","cat":"Nouns"},{"jp":"夜","reading":"よる","romaji":"yoru","en":"night","cat":"Nouns"},{"jp":"上手","reading":"じょうず","romaji":"jōzu","en":"good at; skillful","cat":"Adjectives"},{"jp":"下手","reading":"へた","romaji":"heta","en":"poor at","cat":"Adjectives"},{"jp":"有名","reading":"ゆうめい","romaji":"yūmei","en":"famous","cat":"Adjectives"},{"jp":"便利","reading":"べんり","romaji":"benri","en":"convenient","cat":"Adjectives"},{"jp":"簡単","reading":"かんたん","romaji":"kantan","en":"easy; simple","cat":"Adjectives"},{"jp":"大丈夫","reading":"だいじょうぶ","romaji":"daijōbu","en":"all right; OK","cat":"Adjectives"},{"jp":"安全","reading":"あんぜん","romaji":"anzen","en":"safe","cat":"Adjectives"},{"jp":"危険","reading":"きけん","romaji":"kiken","en":"dangerous","cat":"Adjectives"},{"jp":"自由","reading":"じゆう","romaji":"jiyū","en":"free; freedom","cat":"Adjectives"},{"jp":"必要","reading":"ひつよう","romaji":"hitsuyō","en":"necessary","cat":"Adjectives"},{"jp":"いつも","reading":"いつも","romaji":"itsumo","en":"always","cat":"Expressions"},{"jp":"うん","reading":"うん","romaji":"un","en":"yeah","cat":"Expressions"},{"jp":"ううん","reading":"ううん","romaji":"ūn","en":"no (casual)","cat":"Expressions"},{"jp":"乾杯","reading":"かんぱい","romaji":"kanpai","en":"cheers","cat":"Expressions"},{"jp":"みんなで","reading":"みんなで","romaji":"minna de","en":"all together","cat":"Expressions"},{"jp":"まだ","reading":"まだ","romaji":"mada","en":"still; not yet","cat":"Expressions"},{"jp":"本当に","reading":"ほんとうに","romaji":"hontō ni","en":"really","cat":"Expressions"},{"jp":"よく","reading":"よく","romaji":"yoku","en":"often; well","cat":"Expressions"},{"jp":"あまり","reading":"あまり","romaji":"amari","en":"not very (with negative)","cat":"Expressions"},{"jp":"全然","reading":"ぜんぜん","romaji":"zenzen","en":"not at all","cat":"Expressions"}]},{"lesson":9,"title":"Kabuki","titleJp":"かぶき","words":[{"jp":"踊る","reading":"おどる","romaji":"odoru","en":"to dance","cat":"Verbs"},{"jp":"終わる","reading":"おわる","romaji":"owaru","en":"to end","cat":"Verbs"},{"jp":"人気がある","reading":"にんきがある","romaji":"ninki ga aru","en":"to be popular","cat":"Verbs"},{"jp":"始まる","reading":"はじまる","romaji":"hajimaru","en":"to begin","cat":"Verbs"},{"jp":"弾く","reading":"ひく","romaji":"hiku","en":"to play (a string instrument)","cat":"Verbs"},{"jp":"もらう","reading":"もらう","romaji":"morau","en":"to receive","cat":"Verbs"},{"jp":"覚える","reading":"おぼえる","romaji":"oboeru","en":"to memorize","cat":"Verbs"},{"jp":"出る","reading":"でる","romaji":"deru","en":"to appear; to leave","cat":"Verbs"},{"jp":"運動する","reading":"うんどうする","romaji":"undō suru","en":"to exercise","cat":"Verbs"},{"jp":"遊ぶ","reading":"あそぶ","romaji":"asobu","en":"to play; to hang out","cat":"Verbs"},{"jp":"急ぐ","reading":"いそぐ","romaji":"isogu","en":"to hurry","cat":"Verbs"},{"jp":"返す","reading":"かえす","romaji":"kaesu","en":"to return (a thing)","cat":"Verbs"},{"jp":"消す","reading":"けす","romaji":"kesu","en":"to turn off; to erase","cat":"Verbs"},{"jp":"座る","reading":"すわる","romaji":"suwaru","en":"to sit","cat":"Verbs"},{"jp":"立つ","reading":"たつ","romaji":"tatsu","en":"to stand","cat":"Verbs"},{"jp":"使う","reading":"つかう","romaji":"tsukau","en":"to use","cat":"Verbs"},{"jp":"手伝う","reading":"てつだう","romaji":"tetsudau","en":"to help","cat":"Verbs"},{"jp":"入る","reading":"はいる","romaji":"hairu","en":"to enter","cat":"Verbs"},{"jp":"持つ","reading":"もつ","romaji":"motsu","en":"to hold; to have","cat":"Verbs"},{"jp":"休む","reading":"やすむ","romaji":"yasumu","en":"to rest; to be absent","cat":"Verbs"},{"jp":"開ける","reading":"あける","romaji":"akeru","en":"to open","cat":"Verbs"},{"jp":"閉める","reading":"しめる","romaji":"shimeru","en":"to close","cat":"Verbs"},{"jp":"つける","reading":"つける","romaji":"tsukeru","en":"to turn on","cat":"Verbs"},{"jp":"歌舞伎","reading":"かぶき","romaji":"kabuki","en":"kabuki","cat":"Nouns"},{"jp":"ギター","reading":"ぎたー","romaji":"gitā","en":"guitar","cat":"Nouns"},{"jp":"薬","reading":"くすり","romaji":"kusuri","en":"medicine","cat":"Nouns"},{"jp":"コンサート","reading":"こんさーと","romaji":"konsāto","en":"concert","cat":"Nouns"},{"jp":"今度","reading":"こんど","romaji":"kondo","en":"next time; this time","cat":"Nouns"},{"jp":"作文","reading":"さくぶん","romaji":"sakubun","en":"composition; essay","cat":"Nouns"},{"jp":"試験","reading":"しけん","romaji":"shiken","en":"exam","cat":"Nouns"},{"jp":"単語","reading":"たんご","romaji":"tango","en":"word; vocabulary","cat":"Nouns"},{"jp":"ピアノ","reading":"ぴあの","romaji":"piano","en":"piano","cat":"Nouns"},{"jp":"ピザ","reading":"ぴざ","romaji":"piza","en":"pizza","cat":"Nouns"},{"jp":"病気","reading":"びょうき","romaji":"byōki","en":"illness","cat":"Nouns"},{"jp":"文化","reading":"ぶんか","romaji":"bunka","en":"culture","cat":"Nouns"},{"jp":"文法","reading":"ぶんぽう","romaji":"bunpō","en":"grammar","cat":"Nouns"},{"jp":"弁当","reading":"べんとう","romaji":"bentō","en":"boxed lunch","cat":"Nouns"},{"jp":"ホストファミリー","reading":"ほすとふぁみりー","romaji":"hosuto famirī","en":"host family","cat":"Nouns"},{"jp":"昔","reading":"むかし","romaji":"mukashi","en":"the old days","cat":"Nouns"},{"jp":"約束","reading":"やくそく","romaji":"yakusoku","en":"promise; appointment","cat":"Nouns"},{"jp":"用事","reading":"ようじ","romaji":"yōji","en":"errand; business to attend to","cat":"Nouns"},{"jp":"青い","reading":"あおい","romaji":"aoi","en":"blue","cat":"Adjectives"},{"jp":"赤い","reading":"あかい","romaji":"akai","en":"red","cat":"Adjectives"},{"jp":"黒い","reading":"くろい","romaji":"kuroi","en":"black","cat":"Adjectives"},{"jp":"白い","reading":"しろい","romaji":"shiroi","en":"white","cat":"Adjectives"},{"jp":"寂しい","reading":"さびしい","romaji":"sabishii","en":"lonely","cat":"Adjectives"},{"jp":"ハンサム","reading":"はんさむ","romaji":"hansamu","en":"handsome","cat":"Adjectives"},{"jp":"是非","reading":"ぜひ","romaji":"zehi","en":"by all means","cat":"Adverbs & Expressions"},{"jp":"大体","reading":"だいたい","romaji":"daitai","en":"mostly; roughly","cat":"Adverbs & Expressions"},{"jp":"たくさん","reading":"たくさん","romaji":"takusan","en":"a lot","cat":"Adverbs & Expressions"},{"jp":"少し","reading":"すこし","romaji":"sukoshi","en":"a little","cat":"Adverbs & Expressions"},{"jp":"時々","reading":"ときどき","romaji":"tokidoki","en":"sometimes","cat":"Adverbs & Expressions"},{"jp":"一緒に","reading":"いっしょに","romaji":"issho ni","en":"together","cat":"Adverbs & Expressions"},{"jp":"ゆっくり","reading":"ゆっくり","romaji":"yukkuri","en":"slowly","cat":"Adverbs & Expressions"},{"jp":"すぐ","reading":"すぐ","romaji":"sugu","en":"right away","cat":"Adverbs & Expressions"},{"jp":"後で","reading":"あとで","romaji":"ato de","en":"later","cat":"Adverbs & Expressions"},{"jp":"それから","reading":"それから","romaji":"sorekara","en":"and then","cat":"Adverbs & Expressions"},{"jp":"でも","reading":"でも","romaji":"demo","en":"but","cat":"Adverbs & Expressions"},{"jp":"どうして","reading":"どうして","romaji":"dōshite","en":"why","cat":"Adverbs & Expressions"}]},{"lesson":10,"title":"Winter Vacation Plans","titleJp":"ふゆやすみの よてい","words":[{"jp":"秋","reading":"あき","romaji":"aki","en":"autumn; fall","cat":"Nouns"},{"jp":"朝ごはん","reading":"あさごはん","romaji":"asagohan","en":"breakfast","cat":"Nouns"},{"jp":"お酒","reading":"おさけ","romaji":"osake","en":"alcohol; sake","cat":"Nouns"},{"jp":"お茶","reading":"おちゃ","romaji":"ocha","en":"tea","cat":"Nouns"},{"jp":"お土産","reading":"おみやげ","romaji":"omiyage","en":"souvenir","cat":"Nouns"},{"jp":"季節","reading":"きせつ","romaji":"kisetsu","en":"season","cat":"Nouns"},{"jp":"牛乳","reading":"ぎゅうにゅう","romaji":"gyūnyū","en":"milk","cat":"Nouns"},{"jp":"ケーキ","reading":"けーき","romaji":"kēki","en":"cake","cat":"Nouns"},{"jp":"今年","reading":"ことし","romaji":"kotoshi","en":"this year","cat":"Nouns"},{"jp":"寿司","reading":"すし","romaji":"sushi","en":"sushi","cat":"Nouns"},{"jp":"世界","reading":"せかい","romaji":"sekai","en":"world","cat":"Nouns"},{"jp":"地下鉄","reading":"ちかてつ","romaji":"chikatetsu","en":"subway","cat":"Nouns"},{"jp":"手袋","reading":"てぶくろ","romaji":"tebukuro","en":"gloves","cat":"Nouns"},{"jp":"天気予報","reading":"てんきよほう","romaji":"tenki yohō","en":"weather forecast","cat":"Nouns"},{"jp":"所","reading":"ところ","romaji":"tokoro","en":"place","cat":"Nouns"},{"jp":"夏","reading":"なつ","romaji":"natsu","en":"summer","cat":"Nouns"},{"jp":"冬","reading":"ふゆ","romaji":"fuyu","en":"winter","cat":"Nouns"},{"jp":"春","reading":"はる","romaji":"haru","en":"spring","cat":"Nouns"},{"jp":"誕生日","reading":"たんじょうび","romaji":"tanjōbi","en":"birthday","cat":"Nouns"},{"jp":"病気","reading":"びょうき","romaji":"byōki","en":"illness","cat":"Nouns"},{"jp":"昼ごはん","reading":"ひるごはん","romaji":"hirugohan","en":"lunch","cat":"Nouns"},{"jp":"晩ごはん","reading":"ばんごはん","romaji":"bangohan","en":"dinner","cat":"Nouns"},{"jp":"飛行機","reading":"ひこうき","romaji":"hikōki","en":"airplane","cat":"Nouns"},{"jp":"船","reading":"ふね","romaji":"fune","en":"ship; boat","cat":"Nouns"},{"jp":"ホテル","reading":"ほてる","romaji":"hoteru","en":"hotel","cat":"Nouns"},{"jp":"旅行","reading":"りょこう","romaji":"ryokō","en":"travel; trip","cat":"Nouns"},{"jp":"暖かい","reading":"あたたかい","romaji":"atatakai","en":"warm","cat":"Adjectives"},{"jp":"涼しい","reading":"すずしい","romaji":"suzushii","en":"cool (weather)","cat":"Adjectives"},{"jp":"冷たい","reading":"つめたい","romaji":"tsumetai","en":"cold (to the touch)","cat":"Adjectives"},{"jp":"眠い","reading":"ねむい","romaji":"nemui","en":"sleepy","cat":"Adjectives"},{"jp":"かかる","reading":"かかる","romaji":"kakaru","en":"to take (time or money)","cat":"Verbs"},{"jp":"泊まる","reading":"とまる","romaji":"tomaru","en":"to stay overnight","cat":"Verbs"},{"jp":"なる","reading":"なる","romaji":"naru","en":"to become","cat":"Verbs"},{"jp":"決める","reading":"きめる","romaji":"kimeru","en":"to decide","cat":"Verbs"},{"jp":"〜か月","reading":"〜かげつ","romaji":"-kagetsu","en":"... months","cat":"Comparison & Duration"},{"jp":"〜週間","reading":"〜しゅうかん","romaji":"-shūkan","en":"... weeks","cat":"Comparison & Duration"},{"jp":"〜年","reading":"〜ねん","romaji":"-nen","en":"... years","cat":"Comparison & Duration"},{"jp":"一番","reading":"いちばん","romaji":"ichiban","en":"most; number one","cat":"Comparison & Duration"},{"jp":"どちら","reading":"どちら","romaji":"dochira","en":"which (of two)","cat":"Comparison & Duration"},{"jp":"どっち","reading":"どっち","romaji":"dotchi","en":"which (casual)","cat":"Comparison & Duration"},{"jp":"〜より","reading":"〜より","romaji":"-yori","en":"than","cat":"Comparison & Duration"},{"jp":"海","reading":"うみ","romaji":"umi","en":"sea","cat":"Nouns"},{"jp":"島","reading":"しま","romaji":"shima","en":"island","cat":"Nouns"},{"jp":"山","reading":"やま","romaji":"yama","en":"mountain","cat":"Nouns"},{"jp":"川","reading":"かわ","romaji":"kawa","en":"river","cat":"Nouns"},{"jp":"天気","reading":"てんき","romaji":"tenki","en":"weather","cat":"Nouns"},{"jp":"雨","reading":"あめ","romaji":"ame","en":"rain","cat":"Nouns"},{"jp":"雪","reading":"ゆき","romaji":"yuki","en":"snow","cat":"Nouns"},{"jp":"風","reading":"かぜ","romaji":"kaze","en":"wind","cat":"Nouns"},{"jp":"予約する","reading":"よやくする","romaji":"yoyaku suru","en":"to make a reservation","cat":"Verbs"},{"jp":"出かける","reading":"でかける","romaji":"dekakeru","en":"to go out","cat":"Verbs"},{"jp":"借りる","reading":"かりる","romaji":"kariru","en":"to borrow","cat":"Verbs"},{"jp":"降りる","reading":"おりる","romaji":"oriru","en":"to get off","cat":"Verbs"},{"jp":"買い物する","reading":"かいものする","romaji":"kaimono suru","en":"to go shopping","cat":"Verbs"},{"jp":"散歩する","reading":"さんぽする","romaji":"sanpo suru","en":"to take a walk","cat":"Verbs"}]},{"lesson":11,"title":"After the Vacation","titleJp":"やすみの あと","words":[{"jp":"アルバイト","reading":"あるばいと","romaji":"arubaito","en":"part-time job","cat":"Nouns"},{"jp":"映画","reading":"えいが","romaji":"eiga","en":"movie","cat":"Nouns"},{"jp":"お祭り","reading":"おまつり","romaji":"omatsuri","en":"festival","cat":"Nouns"},{"jp":"神社","reading":"じんじゃ","romaji":"jinja","en":"shrine","cat":"Nouns"},{"jp":"歌手","reading":"かしゅ","romaji":"kashu","en":"singer","cat":"Nouns"},{"jp":"空手","reading":"からて","romaji":"karate","en":"karate","cat":"Nouns"},{"jp":"カレー","reading":"かれー","romaji":"karē","en":"curry","cat":"Nouns"},{"jp":"着物","reading":"きもの","romaji":"kimono","en":"kimono","cat":"Nouns"},{"jp":"切符","reading":"きっぷ","romaji":"kippu","en":"ticket","cat":"Nouns"},{"jp":"今学期","reading":"こんがっき","romaji":"kongakki","en":"this semester","cat":"Nouns"},{"jp":"仕事","reading":"しごと","romaji":"shigoto","en":"job; work","cat":"Nouns"},{"jp":"授業","reading":"じゅぎょう","romaji":"jugyō","en":"class; lesson","cat":"Nouns"},{"jp":"将来","reading":"しょうらい","romaji":"shōrai","en":"future","cat":"Nouns"},{"jp":"スポーツ","reading":"すぽーつ","romaji":"supōtsu","en":"sports","cat":"Nouns"},{"jp":"生活","reading":"せいかつ","romaji":"seikatsu","en":"life; living","cat":"Nouns"},{"jp":"先生","reading":"せんせい","romaji":"sensei","en":"teacher","cat":"Nouns"},{"jp":"大学","reading":"だいがく","romaji":"daigaku","en":"university","cat":"Nouns"},{"jp":"天気","reading":"てんき","romaji":"tenki","en":"weather","cat":"Nouns"},{"jp":"手紙","reading":"てがみ","romaji":"tegami","en":"letter","cat":"Nouns"},{"jp":"電話","reading":"でんわ","romaji":"denwa","en":"telephone","cat":"Nouns"},{"jp":"友達","reading":"ともだち","romaji":"tomodachi","en":"friend","cat":"Nouns"},{"jp":"夏休み","reading":"なつやすみ","romaji":"natsuyasumi","en":"summer vacation","cat":"Nouns"},{"jp":"日本","reading":"にほん","romaji":"Nihon","en":"Japan","cat":"Nouns"},{"jp":"病院","reading":"びょういん","romaji":"byōin","en":"hospital","cat":"Nouns"},{"jp":"店","reading":"みせ","romaji":"mise","en":"store; shop","cat":"Nouns"},{"jp":"夢","reading":"ゆめ","romaji":"yume","en":"dream","cat":"Nouns"},{"jp":"旅行","reading":"りょこう","romaji":"ryokō","en":"travel; trip","cat":"Nouns"},{"jp":"歴史","reading":"れきし","romaji":"rekishi","en":"history","cat":"Nouns"},{"jp":"嘘をつく","reading":"うそをつく","romaji":"uso o tsuku","en":"to tell a lie","cat":"Verbs"},{"jp":"お腹が空く","reading":"おなかがすく","romaji":"onaka ga suku","en":"to get hungry","cat":"Verbs"},{"jp":"飼う","reading":"かう","romaji":"kau","en":"to keep (a pet)","cat":"Verbs"},{"jp":"サボる","reading":"さぼる","romaji":"saboru","en":"to skip (class or work)","cat":"Verbs"},{"jp":"取る","reading":"とる","romaji":"toru","en":"to take","cat":"Verbs"},{"jp":"習う","reading":"ならう","romaji":"narau","en":"to learn","cat":"Verbs"},{"jp":"登る","reading":"のぼる","romaji":"noboru","en":"to climb","cat":"Verbs"},{"jp":"走る","reading":"はしる","romaji":"hashiru","en":"to run","cat":"Verbs"},{"jp":"疲れる","reading":"つかれる","romaji":"tsukareru","en":"to get tired","cat":"Verbs"},{"jp":"やめる","reading":"やめる","romaji":"yameru","en":"to quit; to stop","cat":"Verbs"},{"jp":"喧嘩する","reading":"けんかする","romaji":"kenka suru","en":"to fight; to quarrel","cat":"Verbs"},{"jp":"紹介する","reading":"しょうかいする","romaji":"shōkai suru","en":"to introduce","cat":"Verbs"},{"jp":"ダイエットする","reading":"だいえっとする","romaji":"daietto suru","en":"to go on a diet","cat":"Verbs"},{"jp":"留学する","reading":"りゅうがくする","romaji":"ryūgaku suru","en":"to study abroad","cat":"Verbs"},{"jp":"嬉しい","reading":"うれしい","romaji":"ureshii","en":"glad; happy","cat":"Adjectives"},{"jp":"悲しい","reading":"かなしい","romaji":"kanashii","en":"sad","cat":"Adjectives"},{"jp":"寂しい","reading":"さびしい","romaji":"sabishii","en":"lonely","cat":"Adjectives"},{"jp":"若い","reading":"わかい","romaji":"wakai","en":"young","cat":"Adjectives"},{"jp":"〜たい","reading":"〜たい","romaji":"-tai","en":"want to do","cat":"Expressions"},{"jp":"〜たことがある","reading":"〜たことがある","romaji":"-ta koto ga aru","en":"have done before","cat":"Expressions"},{"jp":"後で","reading":"あとで","romaji":"ato de","en":"later","cat":"Expressions"},{"jp":"それから","reading":"それから","romaji":"sore kara","en":"after that; and then","cat":"Expressions"},{"jp":"でも","reading":"でも","romaji":"demo","en":"but; however","cat":"Expressions"},{"jp":"どうして","reading":"どうして","romaji":"dōshite","en":"why","cat":"Expressions"},{"jp":"いつも","reading":"いつも","romaji":"itsumo","en":"always","cat":"Expressions"},{"jp":"まだ","reading":"まだ","romaji":"mada","en":"still; not yet","cat":"Expressions"},{"jp":"本当に","reading":"ほんとうに","romaji":"hontō ni","en":"really","cat":"Expressions"},{"jp":"みんなで","reading":"みんなで","romaji":"minna de","en":"all together","cat":"Expressions"}]},{"lesson":12,"title":"Feeling Ill","titleJp":"たいちょうが わるい","words":[{"jp":"頭","reading":"あたま","romaji":"atama","en":"head","cat":"Body"},{"jp":"顔","reading":"かお","romaji":"kao","en":"face","cat":"Body"},{"jp":"目","reading":"め","romaji":"me","en":"eye","cat":"Body"},{"jp":"耳","reading":"みみ","romaji":"mimi","en":"ear","cat":"Body"},{"jp":"鼻","reading":"はな","romaji":"hana","en":"nose","cat":"Body"},{"jp":"口","reading":"くち","romaji":"kuchi","en":"mouth","cat":"Body"},{"jp":"歯","reading":"は","romaji":"ha","en":"tooth","cat":"Body"},{"jp":"髪","reading":"かみ","romaji":"kami","en":"hair","cat":"Body"},{"jp":"手","reading":"て","romaji":"te","en":"hand","cat":"Body"},{"jp":"足","reading":"あし","romaji":"ashi","en":"foot; leg","cat":"Body"},{"jp":"背","reading":"せ","romaji":"se","en":"back; height","cat":"Body"},{"jp":"体","reading":"からだ","romaji":"karada","en":"body","cat":"Body"},{"jp":"喉","reading":"のど","romaji":"nodo","en":"throat","cat":"Body"},{"jp":"お腹","reading":"おなか","romaji":"onaka","en":"stomach","cat":"Body"},{"jp":"胸","reading":"むね","romaji":"mune","en":"chest","cat":"Body"},{"jp":"腰","reading":"こし","romaji":"koshi","en":"lower back; hips","cat":"Body"},{"jp":"肩","reading":"かた","romaji":"kata","en":"shoulder","cat":"Body"},{"jp":"首","reading":"くび","romaji":"kubi","en":"neck","cat":"Body"},{"jp":"風邪","reading":"かぜ","romaji":"kaze","en":"a cold","cat":"Illness"},{"jp":"熱","reading":"ねつ","romaji":"netsu","en":"fever","cat":"Illness"},{"jp":"咳","reading":"せき","romaji":"seki","en":"cough","cat":"Illness"},{"jp":"頭痛","reading":"ずつう","romaji":"zutsū","en":"headache","cat":"Illness"},{"jp":"腹痛","reading":"ふくつう","romaji":"fukutsū","en":"stomachache","cat":"Illness"},{"jp":"歯痛","reading":"しつう","romaji":"shitsū","en":"toothache","cat":"Illness"},{"jp":"病気","reading":"びょうき","romaji":"byōki","en":"illness","cat":"Illness"},{"jp":"怪我","reading":"けが","romaji":"kega","en":"injury","cat":"Illness"},{"jp":"薬","reading":"くすり","romaji":"kusuri","en":"medicine","cat":"Illness"},{"jp":"病院","reading":"びょういん","romaji":"byōin","en":"hospital","cat":"Illness"},{"jp":"医者","reading":"いしゃ","romaji":"isha","en":"doctor","cat":"Illness"},{"jp":"看護師","reading":"かんごし","romaji":"kangoshi","en":"nurse","cat":"Illness"},{"jp":"痛む","reading":"いたむ","romaji":"itamu","en":"to ache; to hurt","cat":"Verbs"},{"jp":"咳をする","reading":"せきをする","romaji":"seki o suru","en":"to cough","cat":"Verbs"},{"jp":"くしゃみをする","reading":"くしゃみをする","romaji":"kushami o suru","en":"to sneeze","cat":"Verbs"},{"jp":"吐く","reading":"はく","romaji":"haku","en":"to vomit","cat":"Verbs"},{"jp":"寝る","reading":"ねる","romaji":"neru","en":"to sleep; to go to bed","cat":"Verbs"},{"jp":"起きる","reading":"おきる","romaji":"okiru","en":"to get up; to wake up","cat":"Verbs"},{"jp":"休む","reading":"やすむ","romaji":"yasumu","en":"to rest; to be absent","cat":"Verbs"},{"jp":"治る","reading":"なおる","romaji":"naoru","en":"to get better; to heal","cat":"Verbs"},{"jp":"薬を飲む","reading":"くすりをのむ","romaji":"kusuri o nomu","en":"to take medicine","cat":"Verbs"},{"jp":"入院する","reading":"にゅういんする","romaji":"nyūin suru","en":"to be hospitalized","cat":"Verbs"},{"jp":"退院する","reading":"たいいんする","romaji":"taiin suru","en":"to leave the hospital","cat":"Verbs"},{"jp":"手術する","reading":"しゅじゅつする","romaji":"shujutsu suru","en":"to have surgery","cat":"Verbs"},{"jp":"痒い","reading":"かゆい","romaji":"kayui","en":"itchy","cat":"Adjectives"},{"jp":"眠い","reading":"ねむい","romaji":"nemui","en":"sleepy","cat":"Adjectives"},{"jp":"だるい","reading":"だるい","romaji":"darui","en":"sluggish; tired","cat":"Adjectives"},{"jp":"気持ち悪い","reading":"きもちわるい","romaji":"kimochi warui","en":"feeling sick","cat":"Adjectives"},{"jp":"痛い","reading":"いたい","romaji":"itai","en":"painful; sore","cat":"Adjectives"},{"jp":"熱い","reading":"あつい","romaji":"atsui","en":"hot (to the touch)","cat":"Adjectives"},{"jp":"寒い","reading":"さむい","romaji":"samui","en":"cold (weather)","cat":"Adjectives"},{"jp":"元気","reading":"げんき","romaji":"genki","en":"healthy; energetic","cat":"Adjectives"},{"jp":"お大事に","reading":"おだいじに","romaji":"odaiji ni","en":"take care; get well soon","cat":"Expressions"},{"jp":"どうしましたか","reading":"どうしましたか","romaji":"dō shimashita ka","en":"what's wrong?","cat":"Expressions"},{"jp":"大丈夫ですか","reading":"だいじょうぶですか","romaji":"daijōbu desu ka","en":"are you all right?","cat":"Expressions"},{"jp":"気分はどうですか","reading":"きぶんはどうですか","romaji":"kibun wa dō desu ka","en":"how do you feel?","cat":"Expressions"},{"jp":"熱があります","reading":"ねつがあります","romaji":"netsu ga arimasu","en":"I have a fever","cat":"Expressions"},{"jp":"頭が痛いです","reading":"あたまがいたいです","romaji":"atama ga itai desu","en":"I have a headache","cat":"Expressions"}]}];
+var HUES = ["#e05260","#e07b39","#d9a514","#7aa832","#2fa36b","#1f9e9a",
+            "#2b8fd9","#3b4cc0","#7a4fd0","#b04fa8","#d94f7e","#8a5a3b"];
+
+/* per-lesson session state: cat (null = 全部), queue (word indices in the
+   selected category), pos, marks {idx:"known"|"again"} */
+var states = DATA.map(function(l){
+  return { cat:null, queue: l.words.map(function(_,i){return i;}), pos:0, marks:{}, reviewMode:false };
+});
+var cur = -1;          /* current lesson index, -1 = picking */
+var flipped = false;
+var listOpen = true;
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+function rubyHTML(word){
+  if (word.seg){
+    return word.seg.map(function(s){
+      return s[1] ? "<ruby>"+esc(s[0])+"<rt>"+esc(s[1])+"</rt></ruby>" : esc(s[0]);
+    }).join("");
+  }
+  var jp = word.jp, rd = word.reading || "";
+  if (!rd || jp === rd || !/[\u4e00-\u9fff]/.test(jp)) return esc(jp);
+  function isKana(ch){ return /[\u3040-\u30ff〜～]/.test(ch); }
+  function norm(ch){ var c = ch.charCodeAt(0); return (c >= 0x30a1 && c <= 0x30f6) ? String.fromCharCode(c - 0x60) : ch; }
+  var p = 0;
+  while (p < jp.length && p < rd.length && norm(jp[p]) === norm(rd[p]) && isKana(jp[p])) p++;
+  var suf = 0;
+  while (suf < jp.length - p && suf < rd.length - p &&
+         norm(jp[jp.length-1-suf]) === norm(rd[rd.length-1-suf]) && isKana(jp[jp.length-1-suf])) suf++;
+  var jpMid = jp.slice(p, jp.length - suf);
+  var rdMid = rd.slice(p, rd.length - suf);
+  if (!jpMid || !rdMid) return esc(jp);
+  return esc(jp.slice(0,p)) +
+    "<ruby>"+esc(jpMid)+"<rt>"+esc(rdMid)+"</rt></ruby>" +
+    esc(suf ? jp.slice(jp.length-suf) : "");
+}
+/* word indices in the lesson's selected category (all words when cat is null) */
+function baseIndices(li){
+  var cat = states[li].cat, out = [];
+  DATA[li].words.forEach(function(w, i){
+    if (!cat || w.cat === cat) out.push(i);
+  });
+  return out;
+}
+/* categories of a lesson, in the order they appear in the book, with counts */
+function categories(li){
+  var order = [], tally = {};
+  DATA[li].words.forEach(function(w){
+    if (!(w.cat in tally)){ tally[w.cat] = 0; order.push(w.cat); }
+    tally[w.cat]++;
+  });
+  return order.map(function(name){ return { name:name, count:tally[name] }; });
+}
+function countMarks(li, indices){
+  var m = states[li].marks, k=0, a=0;
+  indices.forEach(function(i){
+    if (m[i] === "known") k++; else if (m[i] === "again") a++;
+  });
+  return { known:k, again:a, total:indices.length };
+}
+function counts(li){ /* whole lesson (lesson-select cards) */
+  return countMarks(li, DATA[li].words.map(function(_,i){ return i; }));
+}
+function countsDeck(li){ /* selected category only (deck progress) */
+  return countMarks(li, baseIndices(li));
+}
+
+/* ---------- lesson select ---------- */
+function renderLessons(){
+  var grid = $("lessonGrid");
+  grid.innerHTML = "";
+  DATA.forEach(function(l, li){
+    var c = counts(li);
+    var btn = document.createElement("button");
+    btn.className = "lesson-card";
+    btn.style.setProperty("--hue", HUES[li]);
+    btn.setAttribute("aria-label", "第"+l.lesson+"課 "+l.title);
+    var meta = "<span>"+l.words.length+"語</span>";
+    if (c.known + c.again > 0){
+      meta += '<span class="done">おぼえた '+c.known+" / "+c.total+"</span>";
+    }
+    btn.innerHTML =
+      '<span class="lesson-num">第'+l.lesson+'課</span>'+
+      '<span class="lesson-en">'+esc(l.title)+"</span>"+
+      '<span class="lesson-jp">'+esc(l.titleJp)+"</span>"+
+      '<span class="lesson-meta">'+meta+"</span>";
+    btn.addEventListener("click", function(){ openLesson(li); });
+    grid.appendChild(btn);
+  });
+}
+
+/* ---------- deck ---------- */
+function updateListTitle(){
+  var l = DATA[cur], st = states[cur];
+  $("listTitle").textContent = "第"+l.lesson+"課 " +
+    (st.cat ? st.cat+" " : "") + "たんごいちらん（"+baseIndices(cur).length+"語）";
+}
+function renderCats(){
+  var bar = $("catBar"), st = states[cur];
+  bar.innerHTML = "";
+  var items = [{ name:null, label:"全部", count:DATA[cur].words.length }]
+    .concat(categories(cur).map(function(c){
+      return { name:c.name, label:c.name, count:c.count };
+    }));
+  items.forEach(function(it){
+    var btn = document.createElement("button");
+    btn.className = "cat-chip" + (st.cat === it.name ? " selected" : "");
+    btn.setAttribute("aria-pressed", String(st.cat === it.name));
+    btn.setAttribute("aria-label", it.label+" "+it.count+"語");
+    btn.innerHTML = esc(it.label)+' <span class="n">('+it.count+')</span>';
+    btn.addEventListener("click", function(){ setCategory(it.name); });
+    bar.appendChild(btn);
+  });
+}
+function setCategory(cat){
+  var st = states[cur];
+  st.cat = cat;
+  st.queue = baseIndices(cur);
+  st.pos = 0;
+  st.reviewMode = false;
+  flipped = false;
+  renderCats();
+  updateListTitle();
+  renderList();
+  renderCard();
+}
+function openLesson(li){
+  cur = li;
+  flipped = false;
+  var l = DATA[li], st = states[li];
+  /* switching lessons always starts from 全部, first card */
+  st.cat = null;
+  st.queue = baseIndices(li);
+  st.pos = 0;
+  st.reviewMode = false;
+  document.documentElement.style.setProperty("--hue", HUES[li]);
+  $("deckView").style.setProperty("--hue", HUES[li]);
+  $("deckTitleEn").textContent = "第"+l.lesson+"課　"+l.title;
+  $("deckTitleJp").textContent = l.titleJp;
+  updateListTitle();
+  $("pickView").classList.add("hidden");
+  $("deckView").classList.remove("hidden");
+  renderCats();
+  renderList();
+  renderCard();
+  window.scrollTo(0,0);
+}
+function backToPick(){
+  cur = -1;
+  $("deckView").classList.add("hidden");
+  $("pickView").classList.remove("hidden");
+  renderLessons();
+  window.scrollTo(0,0);
+}
+function curWord(){
+  var st = states[cur];
+  return DATA[cur].words[st.queue[st.pos]];
+}
+function setBadge(el, mark){
+  el.className = "status-badge" + (mark ? " "+mark : "");
+  el.textContent = mark === "known" ? "おぼえた" : mark === "again" ? "まだ" : "";
+}
+function renderCard(){
+  var st = states[cur];
+  var w = curWord();
+  var mark = st.marks[st.queue[st.pos]];
+  $("enBig").textContent = w.en;
+  $("jpBig").innerHTML = rubyHTML(w);
+  $("jpBig").style.fontSize = w.jp.length > 8 ? "clamp(1.7rem,7vw,2.6rem)" :
+                             w.jp.length > 6 ? "clamp(2rem,8.5vw,3.4rem)" : "";
+  $("romaji").textContent = w.romaji;
+  $("enSmall").textContent = w.en;
+  setBadge($("badgeFront"), mark);
+  setBadge($("badgeBack"), mark);
+  $("card").classList.toggle("flipped", flipped);
+  $("counter").textContent = (st.pos+1)+" / "+st.queue.length;
+
+  var c = countsDeck(cur);
+  $("segKnown").style.width = (c.total ? c.known/c.total*100 : 0)+"%";
+  $("segAgain").style.width = (c.total ? c.again/c.total*100 : 0)+"%";
+  $("progressText").innerHTML =
+    "<span>"+esc(st.cat || "全部")+" "+c.total+"語</span>"+
+    '<span class="k">おぼえた '+c.known+"</span>"+
+    '<span class="a">まだ '+c.again+"</span>"+
+    "<span>のこり "+(c.total-c.known-c.again)+"</span>"+
+    (st.reviewMode ? "<span>（「まだ」だけ ふくしゅう中）</span>" : "");
+
+  var allMarked = (c.known + c.again === c.total);
+  $("doneBanner").classList.toggle("show", allMarked);
+  if (allMarked){
+    $("doneMsg").textContent = c.again === 0
+      ? (st.cat ? st.cat+" ぜんぶ おぼえた！すごい！" : "ぜんぶ おぼえた！すごい！")
+      : "おつかれさま！ おぼえた "+c.known+"語 ・ まだ "+c.again+"語";
+    $("reviewAgainBtn").style.display = c.again === 0 ? "none" : "";
+  }
+  /* highlight current cell */
+  var cells = $("wordGrid").children;
+  for (var i=0;i<cells.length;i++){
+    cells[i].classList.toggle("current", +cells[i].dataset.idx === st.queue[st.pos]);
+  }
+}
+function renderList(){
+  var grid = $("wordGrid");
+  grid.innerHTML = "";
+  var st = states[cur];
+  baseIndices(cur).forEach(function(wi){
+    var w = DATA[cur].words[wi];
+    var cell = document.createElement("button");
+    cell.className = "word-cell";
+    cell.dataset.idx = wi;
+    var mark = st.marks[wi];
+    if (mark) cell.classList.add(mark === "known" ? "is-known" : "is-again");
+    cell.innerHTML =
+      '<span class="dot"></span>'+
+      '<span class="w-jp">'+rubyHTML(w)+"</span>"+
+      '<span class="w-en">'+esc(w.en)+"</span>";
+    cell.setAttribute("aria-label", w.jp+" "+w.en);
+    cell.addEventListener("click", function(){
+      var p = st.queue.indexOf(wi);
+      if (p === -1){ /* not in review queue: reset to the category deck */
+        st.queue = baseIndices(cur);
+        st.reviewMode = false;
+        p = st.queue.indexOf(wi);
+      }
+      st.pos = p;
+      flipped = false;
+      renderCard();
+      window.scrollTo({top:0, behavior:"smooth"});
+    });
+    grid.appendChild(cell);
+  });
+}
+function go(delta){
+  var st = states[cur];
+  st.pos = (st.pos + delta + st.queue.length) % st.queue.length;
+  flipped = false;
+  renderCard();
+}
+function mark(kind){
+  var st = states[cur];
+  st.marks[st.queue[st.pos]] = kind;
+  renderList();
+  /* advance: next position, or wrap to first unmarked */
+  var c = countsDeck(cur);
+  if (c.known + c.again < c.total){
+    var n = st.queue.length, next = -1;
+    for (var step=1; step<=n; step++){
+      var p = (st.pos + step) % n;
+      if (!st.marks[st.queue[p]]){ next = p; break; }
+    }
+    if (next !== -1) st.pos = next;
+  }
+  flipped = false;
+  renderCard();
+}
+function shuffle(){
+  var st = states[cur];
+  var currentIdx = st.queue[st.pos];
+  for (var i=st.queue.length-1;i>0;i--){
+    var j = Math.floor(Math.random()*(i+1));
+    var t = st.queue[i]; st.queue[i] = st.queue[j]; st.queue[j] = t;
+  }
+  st.pos = 0;
+  flipped = false;
+  renderCard();
+}
+function speak(){
+  var w = curWord();
+  try{
+    var synth = window.speechSynthesis;
+    if (!synth) return;
+    synth.cancel();
+    var u = new SpeechSynthesisUtterance(w.reading);
+    u.lang = "ja-JP";
+    u.rate = 0.85;
+    var voices = synth.getVoices() || [];
+    for (var i=0;i<voices.length;i++){
+      if (voices[i].lang && voices[i].lang.toLowerCase().indexOf("ja") === 0){ u.voice = voices[i]; break; }
+    }
+    synth.speak(u);
+  }catch(e){}
+}
+
+/* ---------- events ---------- */
+$("card").addEventListener("click", function(){
+  flipped = !flipped;
+  $("card").classList.toggle("flipped", flipped);
+});
+$("card").addEventListener("keydown", function(e){
+  if (e.key === "Enter" || e.key === " "){ e.preventDefault(); flipped = !flipped; $("card").classList.toggle("flipped", flipped); }
+});
+$("prevBtn").addEventListener("click", function(){ go(-1); });
+$("nextBtn").addEventListener("click", function(){ go(1); });
+$("shuffleBtn").addEventListener("click", shuffle);
+$("listenBtn").addEventListener("click", speak);
+$("againBtn").addEventListener("click", function(){ mark("again"); });
+$("knownBtn").addEventListener("click", function(){ mark("known"); });
+$("backBtn").addEventListener("click", backToPick);
+$("doneBackBtn").addEventListener("click", backToPick);
+$("reviewAgainBtn").addEventListener("click", function(){
+  var st = states[cur];
+  st.queue = baseIndices(cur).filter(function(wi){ return st.marks[wi] === "again"; });
+  st.queue.forEach(function(wi){ delete st.marks[wi]; });
+  st.pos = 0;
+  st.reviewMode = true;
+  flipped = false;
+  renderList();
+  renderCard();
+});
+$("restartBtn").addEventListener("click", function(){
+  var st = states[cur];
+  st.queue = baseIndices(cur);
+  /* clear marks for the selected category only; other categories keep theirs */
+  st.queue.forEach(function(wi){ delete st.marks[wi]; });
+  st.pos = 0;
+  st.reviewMode = false;
+  flipped = false;
+  renderList();
+  renderCard();
+});
+$("listToggle").addEventListener("click", function(){
+  listOpen = !listOpen;
+  $("wordGrid").classList.toggle("hidden", !listOpen);
+  $("listToggle").textContent = listOpen ? "かくす" : "みる";
+  $("listToggle").setAttribute("aria-expanded", String(listOpen));
+});
+document.addEventListener("keydown", function(e){
+  if (cur === -1) return;
+  if (e.key === "ArrowRight") go(1);
+  else if (e.key === "ArrowLeft") go(-1);
+  else if (e.key === " " && document.activeElement === document.body){
+    e.preventDefault();
+    flipped = !flipped;
+    $("card").classList.toggle("flipped", flipped);
+  }
+});
+if (window.speechSynthesis && speechSynthesis.onvoiceschanged !== undefined){
+  speechSynthesis.onvoiceschanged = function(){};
+}
+
+renderLessons();
+</script>
+</body>
+</html>
