@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>これ・それ・あれ こそあど</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f7fb; --card:#ffffff; --ink:#172033; --muted:#5b6b82; --line:#dbe4ef;
+  --ko:#e23b3b; --ko-bg:#ffe9e7; --ko-ink:#a91f1f;
+  --so:#2470d8; --so-bg:#e3efff; --so-ink:#15519f;
+  --a:#1d9a5b; --a-bg:#dcf6e8; --a-ink:#0f6f3e;
+  --do:#8b46c7; --do-bg:#f1e5fd; --do-ink:#652a99;
+  --amber:#b77900; --amber-bg:#fff2cf;
+  --shadow:0 10px 28px rgba(23,32,51,.09);
+  --radius:22px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#101722; --card:#1a2434; --ink:#f2f6fc; --muted:#a9b8cc; --line:#2e3d55;
+    --ko-bg:#472326; --ko-ink:#ffb3ad;
+    --so-bg:#1d3354; --so-ink:#a9cfff;
+    --a-bg:#173d2c; --a-ink:#9be7bf;
+    --do-bg:#372450; --do-ink:#d9bcff;
+    --amber-bg:#433713; --amber:#ffd166;
+    --shadow:0 10px 28px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto} *{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"M PLUS Rounded 1c","Nunito",system-ui,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  -webkit-text-size-adjust:100%;
+}
+button{font:inherit;cursor:pointer;min-height:44px}
+.wrap{max-width:1080px;margin:0 auto;padding:18px 16px 56px}
+h1{font-size:clamp(30px,6vw,52px);line-height:1.15;margin:8px 0 6px;font-weight:800;letter-spacing:.01em}
+h1 .k{color:var(--ko)} h1 .s{color:var(--so)} h1 .a{color:var(--a)} h1 .d{color:var(--do)}
+.lead{font-family:"Nunito",sans-serif;font-size:clamp(17px,2.6vw,22px);font-weight:700;color:var(--muted);margin:0 0 16px;line-height:1.45}
+.lead b{color:var(--ink)}
+/* toolbar */
+.toolbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);
+  padding:10px 0;margin:0 -4px 8px}
+.nav{display:flex;flex-wrap:wrap;gap:8px}
+.nav a{flex:1 1 auto;text-align:center;text-decoration:none;color:var(--ink);background:var(--card);
+  border:2px solid var(--line);border-radius:999px;padding:10px 8px;font-weight:800;font-size:16px;min-height:44px;
+  display:flex;align-items:center;justify-content:center}
+.nav a:hover{border-color:var(--so)}
+.toggles{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+.toggles .lbl{font-family:"Nunito",sans-serif;font-weight:800;color:var(--muted);font-size:14px}
+.toggle{border:2px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;
+  padding:8px 16px;font-weight:800;font-size:15px}
+.toggle[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+body.hide-romaji .romaji{display:none!important}
+body.hide-en .en{display:none!important}
+
+section{margin-top:34px;scroll-margin-top:118px}
+.sec-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{width:40px;height:40px;flex:0 0 40px;border-radius:50%;background:var(--ink);color:var(--bg);
+  display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;align-self:center}
+h2{font-size:clamp(26px,4.5vw,38px);margin:0;font-weight:800}
+h2 .en-title{font-family:"Nunito",sans-serif;color:var(--muted);font-size:.62em;font-weight:800}
+.sec-sub{color:var(--muted);font-family:"Nunito",sans-serif;font-weight:700;font-size:17px;margin:4px 0 16px 52px;line-height:1.5}
+@media(max-width:560px){.sec-sub{margin-left:0}}
+
+/* 1 diagram */
+.stage{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:18px 14px 14px;overflow:hidden}
+.scene{position:relative;height:340px;border-radius:18px;
+  background:linear-gradient(180deg,#bfe3ff 0%,#e8f6ff 55%,#cdeecf 55.2%,#a8dcb0 100%)}
+@media (prefers-color-scheme: dark){
+  .scene{background:linear-gradient(180deg,#1c3555 0%,#24466b 55%,#1d4630 55.2%,#26573c 100%)}
+}
+@media(max-width:560px){.scene{height:300px}}
+.zone{position:absolute;border:3px dashed;border-radius:50%;display:flex;align-items:flex-start;justify-content:center}
+.zone span{font-weight:800;font-size:clamp(20px,4vw,30px);background:var(--card);border-radius:999px;padding:2px 14px;margin-top:-16px;box-shadow:var(--shadow)}
+.zone-ko{left:2%;bottom:4%;width:42%;height:52%;border-color:var(--ko);background:rgba(226,59,59,.10)}
+.zone-ko span{color:var(--ko-ink)}
+.zone-so{right:2%;bottom:4%;width:42%;height:52%;border-color:var(--so);background:rgba(36,112,216,.10)}
+.zone-so span{color:var(--so-ink)}
+.zone-a{left:50%;top:6%;transform:translateX(-50%);width:44%;height:40%;border-color:var(--a);background:rgba(29,154,91,.10)}
+.zone-a span{color:var(--a-ink)}
+.person{position:absolute;bottom:9%;text-align:center;z-index:3}
+.person .face{font-size:clamp(52px,10vw,76px);line-height:1;display:block}
+.person .who{display:inline-block;background:var(--card);border-radius:999px;padding:3px 14px;font-weight:800;
+  font-size:clamp(16px,3vw,21px);box-shadow:var(--shadow);margin-top:2px}
+.person .who small{display:block;font-family:"Nunito",sans-serif;color:var(--muted);font-size:13px;font-weight:800}
+.person-me{left:7%} .person-you{right:7%}
+.item{position:absolute;z-index:3;text-align:center}
+.item .emo{font-size:clamp(40px,8vw,58px);line-height:1;display:block}
+.item .tag{display:inline-block;border-radius:999px;padding:2px 12px;font-weight:800;font-size:clamp(17px,3.4vw,24px);color:#fff;margin-top:2px}
+.item-ko{left:27%;bottom:16%} .item-ko .tag{background:var(--ko)}
+.item-so{right:27%;bottom:16%} .item-so .tag{background:var(--so)}
+.item-a{left:50%;top:20%;transform:translateX(-50%)} .item-a .tag{background:var(--a)}
+@media(max-width:560px){
+  .scene{height:370px}
+  .item{z-index:5}
+  .item-ko{left:25%;bottom:36%}
+  .item-so{right:25%;bottom:36%}
+  .item-a{top:16%}
+  .person{bottom:3%}
+  .person-me{left:1%}.person-you{right:1%}
+  .person .who{font-size:16px;padding:3px 10px}
+}
+.legend{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+@media(max-width:720px){.legend{grid-template-columns:1fr 1fr}}
+.legend div{border-radius:16px;padding:12px 14px;text-align:center}
+.legend .big{font-size:34px;font-weight:800;line-height:1.1}
+.legend .romaji{font-family:"Nunito",sans-serif;font-weight:800;color:var(--muted);font-size:15px}
+.legend .en{font-family:"Nunito",sans-serif;font-weight:800;font-size:16px;line-height:1.35;margin-top:2px}
+.c-ko{background:var(--ko-bg)} .c-ko .big{color:var(--ko-ink)}
+.c-so{background:var(--so-bg)} .c-so .big{color:var(--so-ink)}
+.c-a{background:var(--a-bg)} .c-a .big{color:var(--a-ink)}
+.c-do{background:var(--do-bg)} .c-do .big{color:var(--do-ink)}
+.keyline{text-align:center;font-size:clamp(18px,3.4vw,25px);font-weight:800;margin:16px 4px 4px;line-height:1.6}
+.keyline .en{font-family:"Nunito",sans-serif;color:var(--muted);font-size:.78em}
+
+/* 2 table */
+.table-card{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 14px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:560px){.grid{gap:6px}}
+.col-head{text-align:center;border-radius:14px;padding:10px 4px}
+.col-head .big{font-size:clamp(26px,5vw,40px);font-weight:800;line-height:1.1}
+.col-head .romaji{font-family:"Nunito",sans-serif;font-weight:800;color:var(--muted);font-size:14px}
+.col-head .en{font-family:"Nunito",sans-serif;font-weight:800;font-size:clamp(12px,2.4vw,16px);line-height:1.3}
+.row-label{grid-column:1/-1;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:14px}
+.row-label .jp{font-size:clamp(20px,3.6vw,27px);font-weight:800}
+.row-label .en{font-family:"Nunito",sans-serif;color:var(--muted);font-weight:800;font-size:16px}
+.cell{border-radius:16px;padding:14px 6px 12px;text-align:center;border:2px solid transparent}
+.cell .jp{font-size:clamp(24px,5.2vw,42px);font-weight:800;line-height:1.2;word-break:keep-all}
+.cell .jp .plus{font-size:.55em;color:var(--muted)}
+.cell .romaji{font-family:"Nunito",sans-serif;font-weight:800;color:var(--muted);font-size:clamp(13px,2.6vw,17px);margin-top:2px}
+.cell .en{font-family:"Nunito",sans-serif;font-weight:800;font-size:clamp(13px,2.6vw,17px);line-height:1.35;margin-top:4px}
+.cell-ko{background:var(--ko-bg)} .cell-ko .jp{color:var(--ko-ink)}
+.cell-so{background:var(--so-bg)} .cell-so .jp{color:var(--so-ink)}
+.cell-a{background:var(--a-bg)} .cell-a .jp{color:var(--a-ink)}
+.cell-do{background:var(--do-bg)} .cell-do .jp{color:var(--do-ink)}
+.dare-row{margin-top:16px;background:var(--amber-bg);border-radius:16px;padding:16px;display:flex;flex-wrap:wrap;
+  align-items:center;gap:8px 20px;justify-content:center;text-align:center}
+.dare-row .jp{font-size:clamp(30px,6vw,46px);font-weight:800;color:var(--amber)}
+.dare-row .romaji{font-family:"Nunito",sans-serif;font-weight:800;color:var(--muted);font-size:17px}
+.dare-row .en{font-family:"Nunito",sans-serif;font-weight:800;font-size:19px}
+.dare-row .ex{width:100%;font-size:clamp(19px,3.6vw,25px);font-weight:700}
+
+/* 3 examples */
+.group{margin-top:22px}
+.group-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.group-head .words{font-size:clamp(24px,4.6vw,34px);font-weight:800}
+.group-head .en{font-family:"Nunito",sans-serif;color:var(--muted);font-weight:800;font-size:17px}
+.chip{width:18px;height:18px;border-radius:50%;flex:0 0 18px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:720px){.cards{grid-template-columns:1fr}}
+.ex-card{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:16px;display:flex;gap:14px;align-items:flex-start}
+.ex-card .emo{font-size:52px;line-height:1.1;flex:0 0 auto}
+.ex-card .body{flex:1;min-width:0}
+.ex-card .jp{font-size:clamp(23px,4.2vw,31px);font-weight:800;line-height:1.45}
+.ex-card .jp .hl-ko{color:var(--ko)} .ex-card .jp .hl-so{color:var(--so)}
+.ex-card .jp .hl-a{color:var(--a)} .ex-card .jp .hl-do{color:var(--do)}
+.ex-card .jp .hl-amber{color:var(--amber)}
+.ex-card .romaji{font-family:"Nunito",sans-serif;color:var(--muted);font-weight:700;font-size:16px;line-height:1.5;margin-top:2px}
+.ex-card .en{font-family:"Nunito",sans-serif;font-weight:800;font-size:17px;line-height:1.45;margin-top:4px}
+.ex-card .ans{margin-top:10px;padding-top:10px;border-top:2px dashed var(--line)}
+.listen{margin-top:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;
+  padding:8px 18px;font-weight:800;font-size:16px}
+.listen:active{transform:scale(.97)}
+.point{margin-top:12px;border-radius:16px;padding:16px 18px;font-size:clamp(18px,3.4vw,23px);font-weight:800;line-height:1.65}
+.point .en{font-family:"Nunito",sans-serif;color:var(--muted);font-size:.82em;font-weight:800}
+.point .bad{color:var(--ko)} .point .good{color:var(--a)}
+.point-purple{background:var(--do-bg)} .point-amber{background:var(--amber-bg)}
+
+/* 4 quiz */
+.scorebar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--card);border:2px solid var(--line);
+  border-radius:999px;padding:8px 8px 8px 20px;box-shadow:var(--shadow);margin-bottom:16px}
+.scorebar .score{font-size:20px;font-weight:800;flex:1}
+.scorebar .score .en{font-family:"Nunito",sans-serif;color:var(--muted);font-size:15px}
+.reset{border:none;background:var(--ink);color:var(--bg);border-radius:999px;padding:10px 20px;font-weight:800;font-size:16px}
+.q{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:18px 16px;margin-bottom:16px}
+.q-top{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.q-num{background:var(--do);color:#fff;border-radius:999px;padding:2px 14px;font-weight:800;font-size:16px}
+.q-prompt{font-family:"Nunito",sans-serif;font-weight:800;color:var(--muted);font-size:16px}
+.q-scene{position:relative;height:190px;border-radius:16px;margin:14px 0;
+  background:linear-gradient(180deg,#bfe3ff 0%,#e8f6ff 55%,#cdeecf 55.2%,#a8dcb0 100%)}
+@media (prefers-color-scheme: dark){.q-scene{background:linear-gradient(180deg,#1c3555 0%,#24466b 55%,#1d4630 55.2%,#26573c 100%)}}
+.q-scene .person .face{font-size:46px}
+.q-scene .person{bottom:6%}
+.q-scene .person .who{font-size:15px;padding:2px 10px}
+.q-scene .person-me{left:5%} .q-scene .person-you{right:5%}
+.q-item{position:absolute;z-index:3;font-size:52px;line-height:1}
+.q-item.near-me{left:26%;bottom:14%}
+.q-item.near-you{right:26%;bottom:14%}
+.q-item.far{left:50%;top:12%;transform:translateX(-50%)}
+.q-item.center{left:50%;top:34%;transform:translate(-50%,-50%);font-size:64px}
+.q-sentence{font-size:clamp(24px,4.6vw,34px);font-weight:800;text-align:center;line-height:1.5}
+.q-sentence .blank{display:inline-block;min-width:3.2em;border-bottom:5px solid var(--do);color:var(--do);text-align:center}
+.q-sentence .blank.filled-ko{color:var(--ko);border-color:var(--ko)}
+.q-sentence .blank.filled-so{color:var(--so);border-color:var(--so)}
+.q-sentence .blank.filled-a{color:var(--a);border-color:var(--a)}
+.q-sentence .blank.filled-do{color:var(--do);border-color:var(--do)}
+.q-sentence .blank.filled-amber{color:var(--amber);border-color:var(--amber)}
+.q-romaji{text-align:center;font-family:"Nunito",sans-serif;color:var(--muted);font-weight:700;font-size:16px;margin-top:2px}
+.q-en{text-align:center;font-family:"Nunito",sans-serif;font-weight:800;color:var(--muted);font-size:16px;margin-top:2px}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+@media(max-width:560px){.choices{gap:8px}}
+.choice{border:3px solid var(--line);background:var(--bg);color:var(--ink);border-radius:16px;
+  padding:12px 4px;font-size:clamp(21px,4.4vw,29px);font-weight:800;line-height:1.25}
+.choice small{display:block;font-family:"Nunito",sans-serif;font-size:14px;color:var(--muted);font-weight:800}
+.choice:hover{border-color:var(--do)}
+.choice.wrong{background:var(--ko-bg);border-color:var(--ko);color:var(--ko-ink);opacity:.75}
+.choice.right{background:var(--a-bg);border-color:var(--a);color:var(--a-ink)}
+.choice:disabled{cursor:default}
+.feedback{min-height:34px;text-align:center;font-size:20px;font-weight:800;margin-top:12px;line-height:1.5}
+.feedback .en{font-family:"Nunito",sans-serif;color:var(--muted);font-size:16px}
+.feedback.ok{color:var(--a)} .feedback.ng{color:var(--ko)}
+.done-banner{display:none;text-align:center;background:var(--a-bg);color:var(--a-ink);border-radius:var(--radius);
+  padding:22px 16px;font-size:clamp(22px,4.5vw,30px);font-weight:800;line-height:1.5;margin-top:6px}
+.done-banner.show{display:block}
+.done-banner .en{font-family:"Nunito",sans-serif;font-size:.7em}
+footer{text-align:center;color:var(--muted);font-family:"Nunito",sans-serif;font-weight:700;margin-top:40px;font-size:15px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1><span class="k">これ</span>・<span class="s">それ</span>・<span class="a">あれ</span>・<span class="d">どれ</span></h1>
+  <p class="lead">In Japanese, <b>“this / that” changes with where the thing is</b>: <span class="romaji">kore / sore / are</span> — and <span class="romaji">dore</span> asks “which one?”</p>
+
+  <div class="toolbar">
+    <nav class="nav" aria-label="sections">
+      <a href="#map">① ちず Map</a>
+      <a href="#table">② ひょう Table</a>
+      <a href="#examples">③ れいぶん Examples</a>
+      <a href="#quiz">④ クイズ Quiz</a>
+    </nav>
+    <div class="toggles">
+      <span class="lbl">Show:</span>
+      <button type="button" class="toggle" id="tg-romaji" aria-pressed="true">Romaji ローマ字</button>
+      <button type="button" class="toggle" id="tg-en" aria-pressed="true">English えいご</button>
+    </div>
+  </div>
+
+  <!-- 1 MAP -->
+  <section id="map">
+    <div class="sec-head"><span class="sec-num">1</span><h2>まず、ちず <span class="en-title en">First, the map</span></h2></div>
+    <p class="sec-sub en">Where is the thing? Near me, near you, or far from both of us?</p>
+
+    <div class="stage">
+      <div class="scene" role="img" aria-label="Diagram: a book near the speaker, a bag near the listener, and Mt. Fuji far from both">
+        <div class="zone zone-a"><span>あ</span></div>
+        <div class="zone zone-ko"><span>こ</span></div>
+        <div class="zone zone-so"><span>そ</span></div>
+        <div class="item item-a"><span class="emo">🗻</span><span class="tag">あれ</span></div>
+        <div class="item item-ko"><span class="emo">📖</span><span class="tag">これ</span></div>
+        <div class="item item-so"><span class="emo">👜</span><span class="tag">それ</span></div>
+        <div class="person person-me"><span class="face">🙋</span><span class="who">わたし<small class="en">speaker · me</small></span></div>
+        <div class="person person-you"><span class="face">🧑</span><span class="who">あなた<small class="en">listener · you</small></span></div>
+      </div>
+
+      <div class="legend">
+        <div class="c-ko"><div class="big">こ</div><div class="romaji">ko</div><div class="en">near ME<br>（わたしの ちかく）</div></div>
+        <div class="c-so"><div class="big">そ</div><div class="romaji">so</div><div class="en">near YOU<br>（あなたの ちかく）</div></div>
+        <div class="c-a"><div class="big">あ</div><div class="romaji">a</div><div class="en">far from BOTH<br>（りょうほうから とおい）</div></div>
+        <div class="c-do"><div class="big">ど</div><div class="romaji">do</div><div class="en">QUESTION ❓<br>（しつもん）</div></div>
+      </div>
+
+      <p class="keyline">こ・そ・あ・ど は、ぜんぶ おなじ パターン！<br>
+      <span class="en">ko · so · a · do — the same pattern everywhere. Just learn these 4 colors!</span></p>
+    </div>
+  </section>
+
+  <!-- 2 TABLE -->
+  <section id="table">
+    <div class="sec-head"><span class="sec-num">2</span><h2>まとめの ひょう <span class="en-title en">The whole table</span></h2></div>
+    <p class="sec-sub en">3 rows × 4 colors. Everything follows the map above.</p>
+
+    <div class="table-card">
+      <div class="grid">
+        <div class="col-head c-ko"><div class="big">こ</div><div class="romaji">ko</div><div class="en">near me</div></div>
+        <div class="col-head c-so"><div class="big">そ</div><div class="romaji">so</div><div class="en">near you</div></div>
+        <div class="col-head c-a"><div class="big">あ</div><div class="romaji">a</div><div class="en">far from both</div></div>
+        <div class="col-head c-do"><div class="big">ど</div><div class="romaji">do</div><div class="en">question ❓</div></div>
+
+        <div class="row-label"><span class="jp">① もの</span><span class="en">things — “this one / that one”</span></div>
+        <div class="cell cell-ko"><div class="jp">これ</div><div class="romaji">kore</div><div class="en">this one</div></div>
+        <div class="cell cell-so"><div class="jp">それ</div><div class="romaji">sore</div><div class="en">that one<br>(near you)</div></div>
+        <div class="cell cell-a"><div class="jp">あれ</div><div class="romaji">are</div><div class="en">that one<br>over there</div></div>
+        <div class="cell cell-do"><div class="jp">どれ</div><div class="romaji">dore</div><div class="en">which one?</div></div>
+
+        <div class="row-label"><span class="jp">② もの ＋ めいし</span><span class="en">this / that + noun</span></div>
+        <div class="cell cell-ko"><div class="jp">この<span class="plus">＋noun</span></div><div class="romaji">kono + noun</div><div class="en">this ~</div></div>
+        <div class="cell cell-so"><div class="jp">その<span class="plus">＋noun</span></div><div class="romaji">sono + noun</div><div class="en">that ~<br>(near you)</div></div>
+        <div class="cell cell-a"><div class="jp">あの<span class="plus">＋noun</span></div><div class="romaji">ano + noun</div><div class="en">that ~<br>over there</div></div>
+        <div class="cell cell-do"><div class="jp">どの<span class="plus">＋noun</span></div><div class="romaji">dono + noun</div><div class="en">which ~?</div></div>
+
+        <div class="row-label"><span class="jp">③ ばしょ</span><span class="en">places — “here / there”</span></div>
+        <div class="cell cell-ko"><div class="jp">ここ</div><div class="romaji">koko</div><div class="en">here</div></div>
+        <div class="cell cell-so"><div class="jp">そこ</div><div class="romaji">soko</div><div class="en">there<br>(near you)</div></div>
+        <div class="cell cell-a"><div class="jp">あそこ</div><div class="romaji">asoko</div><div class="en">over there</div></div>
+        <div class="cell cell-do"><div class="jp">どこ</div><div class="romaji">doko</div><div class="en">where?</div></div>
+      </div>
+
+      <div class="dare-row">
+        <span class="jp">だれの</span>
+        <span><span class="romaji">dare no</span><br><span class="en">whose ~?</span></span>
+        <span class="ex">だれの ＋ めいし <span class="romaji">(dare no + noun)</span> <span class="en">= whose noun?</span></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 EXAMPLES -->
+  <section id="examples">
+    <div class="sec-head"><span class="sec-num">3</span><h2>れいぶん <span class="en-title en">Examples — tap 🔊 and repeat!</span></h2></div>
+    <p class="sec-sub en">Read each sentence out loud together.</p>
+
+    <!-- group 1 -->
+    <div class="group">
+      <div class="group-head"><span class="words"><span style="color:var(--ko)">これ</span>・<span style="color:var(--so)">それ</span>・<span style="color:var(--a)">あれ</span>・<span style="color:var(--do)">どれ</span></span><span class="en">things</span></div>
+      <div class="cards">
+        <div class="ex-card"><div class="emo">📖</div><div class="body">
+          <div class="jp"><span class="hl-ko">これ</span>は ほん です。</div>
+          <div class="romaji">Kore wa hon desu.</div>
+          <div class="en">This is a book. <span style="color:var(--ko-ink)">(near me)</span></div>
+          <button type="button" class="listen" data-say="これは ほん です">🔊 きく Listen</button>
+        </div></div>
+        <div class="ex-card"><div class="emo">👜</div><div class="body">
+          <div class="jp"><span class="hl-so">それ</span>は なんですか？</div>
+          <div class="romaji">Sore wa nan desu ka?</div>
+          <div class="en">What is that? <span style="color:var(--so-ink)">(near you)</span></div>
+          <button type="button" class="listen" data-say="それは なんですか">🔊 きく Listen</button>
+        </div></div>
+        <div class="ex-card"><div class="emo">🗻</div><div class="body">
+          <div class="jp"><span class="hl-a">あれ</span>は ふじさん です。</div>
+          <div class="romaji">Are wa Fujisan desu.</div>
+          <div class="en">That over there is Mt. Fuji. <span style="color:var(--a-ink)">(far)</span></div>
+          <button type="button" class="listen" data-say="あれは ふじさん です">🔊 きく Listen</button>
+        </div></div>
+        <div class="ex-card"><div class="emo">☂️</div><div class="body">
+          <div class="jp">あなたの かさは <span class="hl-do">どれ</span>ですか？</div>
+          <div class="romaji">Anata no kasa wa dore desu ka?</div>
+          <div class="en">Which one is your umbrella?</div>
+          <button type="button" class="listen" data-say="あなたの かさは どれですか">🔊 きく Listen</button>
+        </div></div>
+      </div>
+    </div>
+
+    <!-- group 2 -->
+    <div class="group">
+      <div class="group-head"><span class="words"><span style="color:var(--ko)">この</span>・<span style="color:var(--so)">その</span>・<span style="color:var(--a)">あの</span>・<span style="color:var(--do)">どの</span> ＋ めいし</span><span class="en">this / that + noun</span></div>
+      <div class="cards">
+        <div class="ex-card"><div class="emo">📕</div><div class="body">
+          <div class="jp"><span class="hl-ko">この</span> ほんは わたしのです。</div>
+          <div class="romaji">Kono hon wa watashi no desu.</div>
+          <div class="en">This book is mine.</div>
+          <button type="button" class="listen" data-say="この ほんは わたしの です">🔊 きく Listen</button>
+        </div></div>
+        <div class="ex-card"><div class="emo">🎒</div><div class="body">
+          <div class="jp"><span class="hl-so">その</span> かばんは いくらですか？</div>
+          <div class="romaji">Sono kaban wa ikura desu ka?</div>
+          <div class="en">How much is that bag? <span style="color:var(--so-ink)">(near you)</span></div>
+          <button type="button" class="listen" data-say="その かばんは いくらですか">🔊 きく Listen</button>
+        </div></div>
+        <div class="ex-card"><div class="emo">👩‍🏫</div><div class="body">
+          <div class="jp"><span class="hl-a">あの</span> ひとは せんせいです。</div>
+          <div class="romaji">Ano hito wa sensei desu.</div>
+          <div class="en">That person over there is a teacher.</div>
+          <button type="button" class="listen" data-say="あの ひとは せんせいです">🔊 きく Listen</button>
+        </div></div>
+        <div class="ex-card"><div class="emo">📚</div><div class="body">
+          <div class="jp"><span class="hl-do">どの</span> ほんが すきですか？</div>
+          <div class="romaji">Dono hon ga suki desu ka?</div>
+          <div class="en">Which book do you like?</div>
+          <button type="button" class="listen" data-say="どの ほんが すきですか">🔊 きく Listen</button>
+        </div></div>
+      </div>
+      <div class="point point-purple">
+        ⚠️ ポイント：この・その・あの・どの の うしろには、<span class="good">かならず めいし</span>！<br>
+        <span class="good">○ この ほん</span>　<span class="bad">✗ このは…</span><br>
+        <span class="en">A noun MUST come after kono / sono / ano / dono. They can never stand alone.</span>
+      </div>
+    </div>
+
+    <!-- group 3 -->
+    <div class="group">
+      <div class="group-head"><span class="words"><span style="color:var(--ko)">ここ</span>・<span style="color:var(--so)">そこ</span>・<span style="color:var(--a)">あそこ</span>・<span style="color:var(--do)">どこ</span></span><span class="en">places</span></div>
+      <div class="cards">
+        <div class="ex-card"><div class="emo">🏫</div><div class="body">
+          <div class="jp"><span class="hl-ko">ここ</span>は きょうしつです。</div>
+          <div class="romaji">Koko wa kyōshitsu desu.</div>
+          <div class="en">This is a classroom. <span style="color:var(--ko-ink)">(here)</span></div>
+          <button type="button" class="listen" data-say="ここは きょうしつです">🔊 きく Listen</button>
+        </div></div>
+        <div class="ex-card"><div class="emo">🚻</div><div class="body">
+          <div class="jp">トイレは <span class="hl-do">どこ</span>ですか？</div>
+          <div class="romaji">Toire wa doko desu ka?</div>
+          <div class="en">Where is the toilet?</div>
+          <div class="ans">
+            <div class="jp">— <span class="hl-a">あそこ</span>です。</div>
+            <div class="romaji">— Asoko desu.</div>
+            <div class="en">— It's over there.</div>
+          </div>
+          <button type="button" class="listen" data-say="トイレは どこですか。あそこです">🔊 きく Listen</button>
+        </div></div>
+        <div class="ex-card"><div class="emo">🪑</div><div class="body">
+          <div class="jp"><span class="hl-so">そこ</span>に すわって ください。</div>
+          <div class="romaji">Soko ni suwatte kudasai.</div>
+          <div class="en">Please sit there. <span style="color:var(--so-ink)">(near you)</span></div>
+          <button type="button" class="listen" data-say="そこに すわって ください">🔊 きく Listen</button>
+        </div></div>
+        <div class="ex-card"><div class="emo">🏪</div><div class="body">
+          <div class="jp">コンビニは <span class="hl-a">あそこ</span>です。</div>
+          <div class="romaji">Konbini wa asoko desu.</div>
+          <div class="en">The convenience store is over there.</div>
+          <button type="button" class="listen" data-say="コンビニは あそこです">🔊 きく Listen</button>
+        </div></div>
+      </div>
+    </div>
+
+    <!-- group 4 dare no -->
+    <div class="group">
+      <div class="group-head"><span class="words" style="color:var(--amber)">だれの</span><span class="en">whose ~?</span></div>
+      <div class="cards">
+        <div class="ex-card"><div class="emo">☂️</div><div class="body">
+          <div class="jp"><span class="hl-ko">これ</span>は <span class="hl-amber">だれの</span> かさですか？</div>
+          <div class="romaji">Kore wa dare no kasa desu ka?</div>
+          <div class="en">Whose umbrella is this?</div>
+          <div class="ans">
+            <div class="jp">— わたしの<span style="color:var(--amber)">です</span>。</div>
+            <div class="romaji">— Watashi no desu.</div>
+            <div class="en">— It's mine.</div>
+          </div>
+          <button type="button" class="listen" data-say="これは だれの かさですか。わたしの です">🔊 きく Listen</button>
+        </div></div>
+        <div class="ex-card"><div class="emo">📗</div><div class="body">
+          <div class="jp"><span class="hl-amber">だれの</span> ほんですか？</div>
+          <div class="romaji">Dare no hon desu ka?</div>
+          <div class="en">Whose book is it?</div>
+          <div class="ans">
+            <div class="jp">— たなかさん<span style="color:var(--amber)">のです</span>。</div>
+            <div class="romaji">— Tanaka-san no desu.</div>
+            <div class="en">— It's Tanaka's.</div>
+          </div>
+          <button type="button" class="listen" data-say="だれの ほんですか。たなかさんの です">🔊 きく Listen</button>
+        </div></div>
+      </div>
+      <div class="point point-amber">
+        💡 ポイント：<span style="color:var(--amber)">だれの ＋ めいし</span>（だれの かさ・だれの ほん）<br>
+        こたえは「〜の」だけでも OK！ わたしの／たなかさんの<br>
+        <span class="en">dare no + noun = “whose noun?”. To answer, just “person + no” is enough — no need to repeat the noun.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 QUIZ -->
+  <section id="quiz">
+    <div class="sec-head"><span class="sec-num">4</span><h2>クイズ <span class="en-title en">Quiz — tap the answer!</span></h2></div>
+    <p class="sec-sub en">Look at the picture. Where is the thing? 🙋 = me (speaker), 🧑 = you (listener).</p>
+
+    <div class="scorebar">
+      <span class="score">⭐ <span id="score">0</span> / 8 <span class="en">correct</span></span>
+      <button type="button" class="reset" id="reset">↺ もういちど <span class="en">Retry</span></button>
+    </div>
+
+    <div id="quiz-list"></div>
+    <div class="done-banner" id="done">🎉 ぜんぶ できました！すごい！<br><span class="en">All correct — great job!</span></div>
+  </section>
+
+  <footer>
+    こ＝near me ・ そ＝near you ・ あ＝far from both ・ ど＝question<br>
+    <span class="romaji">kore sore are dore / kono sono ano dono / koko soko asoko doko / dare no</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* toggles */
+  function bindToggle(id, cls){
+    var btn = document.getElementById(id);
+    btn.addEventListener("click", function(){
+      var on = btn.getAttribute("aria-pressed") === "true";
+      btn.setAttribute("aria-pressed", String(!on));
+      document.body.classList.toggle(cls, on);
+    });
+  }
+  bindToggle("tg-romaji", "hide-romaji");
+  bindToggle("tg-en", "hide-en");
+
+  /* TTS */
+  function speak(text){
+    try{
+      if(!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = "ja-JP";
+      u.rate = 0.85;
+      var voices = window.speechSynthesis.getVoices() || [];
+      for(var i=0;i<voices.length;i++){
+        if(voices[i].lang && voices[i].lang.toLowerCase().indexOf("ja") === 0){ u.voice = voices[i]; break; }
+      }
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  }
+  document.querySelectorAll(".listen").forEach(function(b){
+    b.addEventListener("click", function(){ speak(b.getAttribute("data-say")); });
+  });
+  if("speechSynthesis" in window){ window.speechSynthesis.getVoices(); }
+
+  /* quiz */
+  var QUESTIONS = [
+    { emoji:"📖", pos:"near-me", prompt:"The book is near ME 🙋",
+      before:"", after:"は ほん です。", romaji:"___ wa hon desu.", en:"___ is a book.",
+      choices:[{jp:"これ",r:"kore",c:"ko"},{jp:"それ",r:"sore",c:"so"},{jp:"あれ",r:"are",c:"a"}],
+      answer:0, say:"これは ほん です",
+      why:"こ = near me → これ", whyEn:"Near the speaker, so kore." },
+    { emoji:"👜", pos:"near-you", prompt:"The bag is near YOU 🧑",
+      before:"", after:"は なんですか？", romaji:"___ wa nan desu ka?", en:"What is ___?",
+      choices:[{jp:"これ",r:"kore",c:"ko"},{jp:"それ",r:"sore",c:"so"},{jp:"あれ",r:"are",c:"a"}],
+      answer:1, say:"それは なんですか",
+      why:"そ = near you → それ", whyEn:"Near the listener, so sore." },
+    { emoji:"🗻", pos:"far", prompt:"Mt. Fuji is FAR from both of us",
+      before:"", after:"は ふじさん です。", romaji:"___ wa Fujisan desu.", en:"___ is Mt. Fuji.",
+      choices:[{jp:"これ",r:"kore",c:"ko"},{jp:"それ",r:"sore",c:"so"},{jp:"あれ",r:"are",c:"a"}],
+      answer:2, say:"あれは ふじさん です",
+      why:"あ = far from both → あれ", whyEn:"Far from both, so are." },
+    { emoji:"📕", pos:"near-me", prompt:"The book is near ME 🙋 — and a noun follows!",
+      before:"", after:" ほんは わたしのです。", romaji:"___ hon wa watashi no desu.", en:"___ book is mine.",
+      choices:[{jp:"この",r:"kono",c:"ko"},{jp:"その",r:"sono",c:"so"},{jp:"あの",r:"ano",c:"a"}],
+      answer:0, say:"この ほんは わたしの です",
+      why:"こ ＋ めいし → この ほん", whyEn:"Near me + noun = kono hon." },
+    { emoji:"👩‍🏫", pos:"far", prompt:"The teacher is FAR away — and a noun follows!",
+      before:"", after:" ひとは せんせいです。", romaji:"___ hito wa sensei desu.", en:"___ person is a teacher.",
+      choices:[{jp:"この",r:"kono",c:"ko"},{jp:"その",r:"sono",c:"so"},{jp:"あの",r:"ano",c:"a"}],
+      answer:2, say:"あの ひとは せんせいです",
+      why:"あ ＋ めいし → あの ひと", whyEn:"Far away + noun = ano hito." },
+    { emoji:"🚻", pos:"far", prompt:"The toilet is FAR away. Where is it?",
+      before:"トイレは ", after:"です。", romaji:"Toire wa ___ desu.", en:"The toilet is ___.",
+      choices:[{jp:"ここ",r:"koko",c:"ko"},{jp:"そこ",r:"soko",c:"so"},{jp:"あそこ",r:"asoko",c:"a"}],
+      answer:2, say:"トイレは あそこです",
+      why:"あ ＋ ばしょ → あそこ", whyEn:"Far place = asoko (over there)." },
+    { emoji:"☂️", pos:"center", prompt:"You don't know the owner. Ask!",
+      before:"これは ", after:" かさですか？", romaji:"Kore wa ___ kasa desu ka?", en:"___ umbrella is this?",
+      choices:[{jp:"だれの",r:"dare no",c:"amber"},{jp:"どこ",r:"doko",c:"do"},{jp:"どれ",r:"dore",c:"do"}],
+      answer:0, say:"これは だれの かさですか",
+      why:"だれの ＋ めいし = whose ~?", whyEn:"Asking about the owner: dare no." },
+    { emoji:"☂️☂️☂️", pos:"center", prompt:"Many umbrellas! Which one is yours?",
+      before:"あなたの かさは ", after:"ですか？", romaji:"Anata no kasa wa ___ desu ka?", en:"___ is your umbrella?",
+      choices:[{jp:"どこ",r:"doko",c:"do"},{jp:"どれ",r:"dore",c:"do"},{jp:"だれの",r:"dare no",c:"amber"}],
+      answer:1, say:"あなたの かさは どれですか",
+      why:"ど ＋ もの → どれ = which one?", whyEn:"Choosing a thing: dore." }
+  ];
+
+  var list = document.getElementById("quiz-list");
+  var scoreEl = document.getElementById("score");
+  var doneEl = document.getElementById("done");
+  var solved = 0;
+
+  function sceneHTML(q){
+    var people = '<div class="person person-me"><span class="face">🙋</span><span class="who">わたし</span></div>'
+               + '<div class="person person-you"><span class="face">🧑</span><span class="who">あなた</span></div>';
+    if(q.pos === "center") people = "";
+    return '<div class="q-scene">' + people
+      + '<div class="q-item ' + q.pos + '">' + q.emoji + '</div></div>';
+  }
+
+  function render(){
+    list.innerHTML = "";
+    solved = 0;
+    scoreEl.textContent = "0";
+    doneEl.classList.remove("show");
+
+    QUESTIONS.forEach(function(q, qi){
+      var card = document.createElement("div");
+      card.className = "q";
+      var choicesHTML = q.choices.map(function(ch, ci){
+        return '<button type="button" class="choice" data-i="' + ci + '">' + ch.jp
+             + '<small class="romaji">' + ch.r + '</small></button>';
+      }).join("");
+      card.innerHTML =
+          '<div class="q-top"><span class="q-num">Q' + (qi+1) + '</span>'
+        + '<span class="q-prompt en">' + q.prompt + '</span></div>'
+        + sceneHTML(q)
+        + '<div class="q-sentence">' + q.before + '<span class="blank">？</span>' + q.after + '</div>'
+        + '<div class="q-romaji romaji">' + q.romaji + '</div>'
+        + '<div class="q-en en">' + q.en + '</div>'
+        + '<div class="choices">' + choicesHTML + '</div>'
+        + '<div class="feedback" aria-live="polite"></div>';
+
+      var blank = card.querySelector(".blank");
+      var feedback = card.querySelector(".feedback");
+      var buttons = card.querySelectorAll(".choice");
+      var finished = false;
+
+      buttons.forEach(function(btn){
+        btn.addEventListener("click", function(){
+          if(finished) return;
+          var i = Number(btn.getAttribute("data-i"));
+          if(i === q.answer){
+            finished = true;
+            btn.classList.add("right");
+            buttons.forEach(function(b){ b.disabled = true; });
+            var ch = q.choices[q.answer];
+            blank.textContent = ch.jp;
+            blank.className = "blank filled-" + ch.c;
+            feedback.className = "feedback ok";
+            feedback.innerHTML = "⭕ せいかい！ " + q.why
+              + ' <span class="en">' + q.whyEn + '</span>'
+              + ' <button type="button" class="listen" style="margin-top:0">🔊 きく</button>';
+            feedback.querySelector(".listen").addEventListener("click", function(){ speak(q.say); });
+            speak(q.say);
+            solved++;
+            scoreEl.textContent = String(solved);
+            if(solved === QUESTIONS.length) doneEl.classList.add("show");
+          } else {
+            btn.classList.add("wrong");
+            btn.disabled = true;
+            feedback.className = "feedback ng";
+            feedback.innerHTML = '❌ もういちど！ <span class="en">Try again — look at the picture.</span>';
+          }
+        });
+      });
+
+      list.appendChild(card);
+    });
+  }
+
+  document.getElementById("reset").addEventListener("click", render);
+  render();
+})();
+</script>
+</body>
+</html>
