@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>あいさつ かんじょう</title>
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --ink:#1f2937; --muted:#6b7280; --line:#e5e7eb;
+    --orange:#ea580c; --orange-bg:#fff3e8;
+    --teal:#0f766e; --teal-bg:#e6f5f2;
+    --blue:#1d4ed8; --blue-bg:#eaf0fe;
+    --pink:#db2777; --pink-bg:#fdf2f8;
+    --purple:#7c3aed; --purple-bg:#f5f3ff;
+    --gold:#b45309; --gold-bg:#fffbeb;
+    --green:#15803d; --amber:#b45309;
+  }
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,-apple-system,sans-serif;
+    background:#ffffff;color:var(--ink);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    -webkit-tap-highlight-color:transparent;
+  }
+  button{font-family:inherit;cursor:pointer;min-height:44px}
+  .wrap{max-width:880px;margin:0 auto;padding:20px 16px 40px}
+  .hidden{display:none!important}
+
+  /* ===== Home ===== */
+  .lead{text-align:center;margin:10px 0 26px}
+  .lead h1{font-size:clamp(26px,6vw,40px);margin:0 0 6px;letter-spacing:.02em}
+  .lead p{margin:0;color:var(--muted);font-size:clamp(15px,3.5vw,18px)}
+  .cats{display:grid;gap:16px}
+  @media(min-width:720px){.cats{grid-template-columns:repeat(3,1fr)}}
+  .cat{
+    text-align:left;border:2px solid var(--line);border-radius:22px;background:#fff;
+    padding:22px 20px;display:flex;flex-direction:column;gap:6px;width:100%;
+    transition:border-color .15s, transform .15s;
+  }
+  .cat:hover{transform:translateY(-2px)}
+  .cat .emoji{font-size:40px;line-height:1}
+  .cat .jp{font-size:clamp(24px,5vw,30px);font-weight:800;line-height:1.25}
+  .cat .en{font-size:16px;color:var(--muted);font-weight:600}
+  .cat .count{
+    align-self:flex-start;margin-top:10px;font-weight:800;font-size:15px;
+    padding:5px 14px;border-radius:999px;
+  }
+  .cat .sample{margin-top:8px;color:var(--muted);font-size:15px;line-height:1.6}
+  .cat.c0{border-color:#fed7aa}.cat.c0:hover{border-color:var(--orange)}
+  .cat.c0 .count{background:var(--orange-bg);color:var(--orange)}
+  .cat.c1{border-color:#99e3d8}.cat.c1:hover{border-color:var(--teal)}
+  .cat.c1 .count{background:var(--teal-bg);color:var(--teal)}
+  .cat.c2{border-color:#bfdbfe}.cat.c2:hover{border-color:var(--blue)}
+  .cat.c2 .count{background:var(--blue-bg);color:var(--blue)}
+  .cat.c3{border-color:#fbcfe8}.cat.c3:hover{border-color:var(--pink)}
+  .cat.c3 .count{background:var(--pink-bg);color:var(--pink)}
+  .cat.c4{border-color:#ddd6fe}.cat.c4:hover{border-color:var(--purple)}
+  .cat.c4 .count{background:var(--purple-bg);color:var(--purple)}
+  .cat.c5{border-color:#fde68a}.cat.c5:hover{border-color:var(--gold)}
+  .cat.c5 .count{background:var(--gold-bg);color:var(--gold)}
+  .section-title{text-align:center;margin:36px 0 16px;font-size:clamp(24px,5.5vw,32px);font-weight:800;letter-spacing:.02em}
+  .section-title span{color:var(--muted);font-size:.62em;font-weight:600;margin-left:8px}
+  .howto{
+    margin-top:26px;background:#f9fafb;border:1px solid var(--line);border-radius:18px;
+    padding:16px 20px;text-align:center;color:#374151;font-size:16px;line-height:1.8;
+  }
+  .howto b{color:var(--ink)}
+
+  /* ===== Study ===== */
+  .topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .back{
+    border:2px solid var(--line);background:#fff;border-radius:999px;
+    padding:8px 18px;font-size:16px;font-weight:700;color:var(--ink);
+  }
+  .back:hover{border-color:#9ca3af}
+  .deck-title{font-size:clamp(20px,5vw,28px);font-weight:800}
+  .deck-title .en{color:var(--muted);font-size:.62em;font-weight:600;margin-left:8px}
+  .pos{margin-left:auto;font-size:18px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
+  .progress{height:12px;background:#f3f4f6;border-radius:999px;overflow:hidden;margin-bottom:8px}
+  .progress>i{display:block;height:100%;width:0;background:var(--green);border-radius:999px;transition:width .3s}
+  .progress-label{font-size:15px;color:var(--muted);margin-bottom:16px;font-weight:600}
+  .progress-label b{color:var(--green)}
+
+  .scene{perspective:1200px}
+  .card{
+    position:relative;width:100%;height:clamp(300px,52vh,420px);
+    transform-style:preserve-3d;transition:transform .5s cubic-bezier(.4,.1,.2,1);
+    cursor:pointer;border:0;background:none;padding:0;display:block;text-align:center;
+  }
+  .card.flipped{transform:rotateY(180deg)}
+  .face{
+    position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:28px 22px;gap:14px;overflow:hidden;
+  }
+  .face.front{background:#fff;border:3px solid var(--line)}
+  .face.back{transform:rotateY(180deg);border:3px solid transparent}
+  .deck0 .face.front{border-color:#fed7aa}.deck0 .face.back{background:var(--orange-bg);border-color:#fed7aa}
+  .deck1 .face.front{border-color:#99e3d8}.deck1 .face.back{background:var(--teal-bg);border-color:#99e3d8}
+  .deck2 .face.front{border-color:#bfdbfe}.deck2 .face.back{background:var(--blue-bg);border-color:#bfdbfe}
+  .deck3 .face.front{border-color:#fbcfe8}.deck3 .face.back{background:var(--pink-bg);border-color:#fbcfe8}
+  .deck4 .face.front{border-color:#ddd6fe}.deck4 .face.back{background:var(--purple-bg);border-color:#ddd6fe}
+  .deck5 .face.front{border-color:#fde68a}.deck5 .face.back{background:var(--gold-bg);border-color:#fde68a}
+  .face .tag{font-size:14px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .front .emoji-big{font-size:clamp(60px,15vw,88px);line-height:1.1}
+  .front .en-big{font-size:clamp(34px,8.5vw,58px);font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+  .front .en-big.with-emoji{font-size:clamp(28px,7vw,46px)}
+  .front .hint{font-size:clamp(16px,4vw,20px);color:var(--muted);font-weight:600}
+  .front .tap{margin-top:10px;font-size:15px;color:#9ca3af;font-weight:700}
+  .back .jp-big{font-size:clamp(38px,10vw,68px);font-weight:800;line-height:1.3;overflow-wrap:anywhere}
+  ruby rt{font-size:.38em;font-weight:700;letter-spacing:.05em}
+  .back .romaji{font-size:clamp(22px,6vw,34px);font-weight:700;color:#374151}
+  .back .en-small{font-size:clamp(16px,4vw,20px);color:var(--muted);font-weight:600;margin-top:6px}
+  .badge{
+    position:absolute;top:16px;right:16px;font-size:14px;font-weight:800;
+    padding:5px 13px;border-radius:999px;background:#dcfce7;color:var(--green);
+  }
+  .badge.still{background:#fef3c7;color:var(--amber)}
+
+  .controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+  .btn{
+    border:2px solid var(--line);background:#fff;border-radius:999px;
+    padding:10px 22px;font-size:17px;font-weight:800;color:var(--ink);
+  }
+  .btn:hover{border-color:#9ca3af}
+  .btn:disabled{opacity:.35;cursor:default}
+  .btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+  .btn.listen{background:#fff7ed;border-color:#fed7aa;color:var(--orange)}
+  .btn.know{background:#f0fdf4;border-color:#bbf7d0;color:var(--green)}
+  .btn.know.on{background:var(--green);border-color:var(--green);color:#fff}
+  .btn.still{background:#fffbeb;border-color:#fde68a;color:var(--amber)}
+  .btn.still.on{background:#f59e0b;border-color:#f59e0b;color:#fff}
+  .controls.sub .btn{font-size:15px;padding:8px 18px}
+
+  .done{
+    margin-top:18px;text-align:center;background:#f0fdf4;border:2px solid #bbf7d0;
+    border-radius:18px;padding:18px;font-size:19px;font-weight:800;color:var(--green);line-height:1.7;
+  }
+  .done .en{display:block;font-size:15px;color:#4d7c5f;font-weight:600}
+
+  .list-title{margin:30px 0 10px;font-size:18px;font-weight:800}
+  .list-title span{color:var(--muted);font-size:14px;font-weight:600;margin-left:6px}
+  .list{display:grid;gap:8px}
+  @media(min-width:640px){.list{grid-template-columns:1fr 1fr}}
+  .item{
+    display:flex;align-items:center;gap:12px;text-align:left;width:100%;
+    border:2px solid var(--line);background:#fff;border-radius:14px;padding:10px 14px;
+    font-size:16px;color:var(--ink);
+  }
+  .item:hover{border-color:#9ca3af}
+  .item.now{border-color:var(--ink);background:#f9fafb}
+  .item .num{
+    flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:#f3f4f6;
+    display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:var(--muted);
+  }
+  .item .txt{flex:1;min-width:0}
+  .item .txt .e{font-weight:700;overflow-wrap:anywhere}
+  .item .txt .j{color:var(--muted);font-size:14px}
+  .item .mark{flex:0 0 auto;font-size:18px}
+  @media(prefers-reduced-motion:reduce){
+    .card{transition:none}.cat:hover{transform:none}.progress>i{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== Home ===== -->
+  <section id="home">
+    <div class="lead">
+      <h1>あいさつ かんじょう</h1>
+      <p>えらんでね　Choose a set</p>
+    </div>
+    <div class="cats" id="cats"></div>
+    <h2 class="section-title">かんじょう<span>Feelings</span></h2>
+    <div class="cats" id="cats2"></div>
+    <div class="howto">
+      カードを <b>タップ</b> すると こたえが でます。<br>
+      <b>Tap</b> a card to see the answer. <b>きく</b> = listen 🔊
+    </div>
+  </section>
+
+  <!-- ===== Study ===== -->
+  <section id="study" class="hidden">
+    <div class="topbar">
+      <button class="back" id="backBtn" type="button">← もどる</button>
+      <div class="deck-title" id="deckTitle"></div>
+      <div class="pos" id="pos"></div>
+    </div>
+    <div class="progress"><i id="progressBar"></i></div>
+    <div class="progress-label" id="progressLabel"></div>
+
+    <div class="scene">
+      <button class="card" id="card" type="button" aria-label="カードをめくる Flip card">
+        <span class="face front" id="frontFace"></span>
+        <span class="face back" id="backFace"></span>
+      </button>
+    </div>
+
+    <div class="controls">
+      <button class="btn" id="prevBtn" type="button">← まえ</button>
+      <button class="btn primary" id="flipBtn" type="button">めくる Flip</button>
+      <button class="btn" id="nextBtn" type="button">つぎ →</button>
+    </div>
+    <div class="controls">
+      <button class="btn listen" id="listenBtn" type="button">🔊 きく Listen</button>
+      <button class="btn know" id="knowBtn" type="button">✓ おぼえた</button>
+      <button class="btn still" id="stillBtn" type="button">まだ</button>
+    </div>
+    <div class="controls sub">
+      <button class="btn" id="shuffleBtn" type="button">🔀 シャッフル Shuffle</button>
+      <button class="btn" id="resetBtn" type="button">さいしょから Reset</button>
+    </div>
+
+    <div class="done hidden" id="doneBox">
+      🎉 ぜんぶ おぼえた！すごい！
+      <span class="en">You remembered them all. Great job!</span>
+    </div>
+
+    <h2 class="list-title">いちらん <span>List — tap to jump</span></h2>
+    <div class="list" id="list"></div>
+  </section>
+</div>
+
+<script>
+var DECKS = [
+  {
+    jp: "あいさつ", en: "Greetings", emoji: "👋",
+    sample: "おはようございます・こんにちは・こんばんは …",
+    cards: [
+      { en:"Good morning", hint:"in the morning", jp:"おはようございます", romaji:"ohayō gozaimasu" },
+      { en:"Hello / Good afternoon", hint:"in the daytime", jp:"こんにちは", romaji:"konnichiwa" },
+      { en:"Good evening", hint:"in the evening", jp:"こんばんは", romaji:"konbanwa" },
+      { en:"Goodbye", hint:"when parting", jp:"さようなら", romaji:"sayōnara" },
+      { en:"See you", hint:"casual", jp:"じゃあね・またね", romaji:"jā ne / mata ne" },
+      { en:"See you tomorrow", hint:"", jp:"またあした", romaji:"mata ashita" },
+      { en:"Good night", hint:"before bed", jp:"おやすみなさい", romaji:"oyasumi nasai" }
+    ]
+  },
+  {
+    jp: "お礼・お願い", en: "Thanks & Requests", emoji: "🙏",
+    sample: "ありがとうございます・すみません …",
+    cards: [
+      { en:"Thank you", hint:"polite", jp:"ありがとうございます", romaji:"arigatō gozaimasu" },
+      { en:"You're welcome", hint:"reply to “thank you”", jp:"どういたしまして", romaji:"dō itashimashite" },
+      { en:"Excuse me / Sorry", hint:"to get attention, or a light apology", jp:"すみません", romaji:"sumimasen" },
+      { en:"Please", hint:"when asking for something", jp:"おねがいします", romaji:"onegai shimasu" },
+      { en:"I'm sorry", hint:"apology", jp:"ごめんなさい", romaji:"gomen nasai" }
+    ]
+  },
+  {
+    jp: "会話", en: "Conversation", emoji: "💬",
+    sample: "おげんきですか？・はじめまして …",
+    cards: [
+      { en:"How are you?", hint:"", jp:"おげんきですか？", romaji:"ogenki desu ka?" },
+      { en:"I'm fine", hint:"reply to “How are you?”", jp:"げんきです", romaji:"genki desu" },
+      { en:"Nice to meet you", hint:"first time", jp:"はじめまして", romaji:"hajimemashite" },
+      { en:"Nice to meet you / Please treat me well", hint:"after introducing yourself", jp:"よろしくおねがいします", romaji:"yoroshiku onegai shimasu" },
+      { en:"Thank you for your hard work", hint:"at work / after work", jp:"おつかれさまです", romaji:"otsukaresama desu" },
+      { en:"Before eating", hint:"said before a meal", jp:"いただきます", romaji:"itadakimasu" },
+      { en:"After eating", hint:"said after a meal", jp:"ごちそうさまでした", romaji:"gochisōsama deshita" },
+      { en:"I'm leaving", hint:"from home", jp:"いってきます", romaji:"ittekimasu" },
+      { en:"See you later", hint:"to someone leaving", jp:"いってらっしゃい", romaji:"itterasshai" },
+      { en:"I'm home", hint:"when you arrive home", jp:"ただいま", romaji:"tadaima" },
+      { en:"Welcome home", hint:"reply to “I'm home”", jp:"おかえりなさい", romaji:"okaeri nasai" },
+      { en:"Congratulations", hint:"", jp:"おめでとうございます", romaji:"omedetō gozaimasu" },
+      { en:"Are you OK?", hint:"", jp:"だいじょうぶですか？", romaji:"daijōbu desu ka?" },
+      { en:"I understand / Got it", hint:"", jp:"わかりました", romaji:"wakarimashita" },
+      { en:"I don't understand", hint:"", jp:"わかりません", romaji:"wakarimasen" }
+    ]
+  },
+  {
+    jp: "基本の感情", en: "Basic Feelings", emoji: "😊",
+    sample: "うれしい・たのしい・かなしい …",
+    cards: [
+      { emoji:"😊", en:"happy / glad", hint:"", jp:"うれしい", romaji:"ureshii" },
+      { emoji:"🎉", en:"fun / enjoyable", hint:"", jp:"たのしい", romaji:"tanoshii" },
+      { emoji:"😢", en:"sad", hint:"", jp:"かなしい", romaji:"kanashii" },
+      { emoji:"🥺", en:"lonely", hint:"", jp:"さびしい", romaji:"sabishii" },
+      { emoji:"😱", en:"scared", hint:"", jp:"こわい", romaji:"kowai" },
+      { emoji:"😠", en:"angry", hint:"", jp:"おこっている", romaji:"okotte iru" },
+      { emoji:"😲", en:"surprised", hint:"", jp:"びっくりした", romaji:"bikkuri shita" },
+      { emoji:"😟", en:"worried", hint:"", jp:"しんぱい", romaji:"shinpai" },
+      { emoji:"😌", en:"relieved", hint:"", jp:"あんしんした", romaji:"anshin shita" },
+      { emoji:"😩", en:"tired", hint:"", jp:"つかれた", romaji:"tsukareta" }
+    ]
+  },
+  {
+    jp: "体の感じ", en: "Body Feelings", emoji: "😴",
+    sample: "ねむい・おなかが すいた・あつい …",
+    cards: [
+      { emoji:"😴", en:"sleepy", hint:"", jp:"ねむい・ねむたい", romaji:"nemui / nemutai" },
+      { emoji:"🍽️", en:"hungry", hint:"", jp:"おなかが すいた", romaji:"onaka ga suita" },
+      { emoji:"🥤", en:"thirsty", hint:"", jp:"のどが かわいた", romaji:"nodo ga kawaita" },
+      { emoji:"🥵", en:"hot", hint:"", jp:"あつい", romaji:"atsui" },
+      { emoji:"🥶", en:"cold", hint:"", jp:"さむい", romaji:"samui" },
+      { emoji:"🤕", en:"painful / it hurts", hint:"", jp:"いたい", romaji:"itai" },
+      { emoji:"😌", en:"feels good", hint:"", jp:"きもちいい", romaji:"kimochi ii" },
+      { emoji:"🤢", en:"feel sick / unwell", hint:"", jp:"きぶんが わるい", romaji:"kibun ga warui" }
+    ]
+  },
+  {
+    jp: "気持ち・様子", en: "Moods", emoji: "💓",
+    sample: "きんちょうする・どきどきする・わくわくする …",
+    cards: [
+      { emoji:"😰", en:"nervous", hint:"", jp:"緊張する", jpHtml:"<ruby>緊張<rt>きんちょう</rt></ruby>する", romaji:"kinchō suru" },
+      { emoji:"💓", en:"heart pounding", hint:"", jp:"どきどきする", romaji:"dokidoki suru" },
+      { emoji:"🤩", en:"excited", hint:"", jp:"わくわくする", romaji:"wakuwaku suru" },
+      { emoji:"😳", en:"embarrassed / shy", hint:"", jp:"はずかしい", romaji:"hazukashii" },
+      { emoji:"😮‍💨", en:"relieved (phew)", hint:"", jp:"ほっとした", romaji:"hotto shita" },
+      { emoji:"😤", en:"irritated", hint:"", jp:"いらいらする", romaji:"iraira suru" },
+      { emoji:"😞", en:"disappointed", hint:"", jp:"がっかりした", romaji:"gakkari shita" },
+      { emoji:"🥹", en:"nostalgic", hint:"", jp:"なつかしい", romaji:"natsukashii" },
+      { emoji:"❤️", en:"like / love", hint:"", jp:"すき", romaji:"suki" },
+      { emoji:"💔", en:"dislike", hint:"", jp:"きらい", romaji:"kirai" },
+      { emoji:"💖", en:"love (very much)", hint:"", jp:"だいすき", romaji:"daisuki" }
+    ]
+  }
+];
+
+var state = {
+  deck: -1,        // current deck index
+  order: [],       // card indices in display order
+  pos: 0,          // position within order
+  flipped: false,
+  marks: {}        // "deck:card" -> "know" | "still"
+};
+
+function $(id){ return document.getElementById(id); }
+function esc(s){
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function currentCard(){
+  return DECKS[state.deck].cards[state.order[state.pos]];
+}
+function markOf(deck, card){ return state.marks[deck + ":" + card] || ""; }
+
+/* ----- Home ----- */
+function renderHome(){
+  var html = "", html2 = "";
+  DECKS.forEach(function(d, i){
+    var btn = '<button class="cat c' + i + '" type="button" data-deck="' + i + '">'
+      + '<span class="emoji" aria-hidden="true">' + d.emoji + '</span>'
+      + '<span class="jp">' + esc(d.jp) + '</span>'
+      + '<span class="en">' + esc(d.en) + '</span>'
+      + '<span class="count">' + d.cards.length + ' まい ・ ' + d.cards.length + ' cards</span>'
+      + '<span class="sample">' + esc(d.sample) + '</span>'
+      + '</button>';
+    if (i < 3) html += btn; else html2 += btn;
+  });
+  $("cats").innerHTML = html;
+  $("cats2").innerHTML = html2;
+  var btns = document.querySelectorAll("#cats [data-deck], #cats2 [data-deck]");
+  for (var i = 0; i < btns.length; i++){
+    btns[i].addEventListener("click", function(){
+      openDeck(parseInt(this.getAttribute("data-deck"), 10));
+    });
+  }
+}
+
+/* ----- Study ----- */
+function openDeck(i){
+  state.deck = i;
+  state.order = DECKS[i].cards.map(function(_, idx){ return idx; });
+  state.pos = 0;
+  state.flipped = false;
+  $("home").classList.add("hidden");
+  $("study").classList.remove("hidden");
+  $("study").className = "deck" + i;
+  window.scrollTo(0, 0);
+  render();
+}
+
+function goHome(){
+  stopSpeech();
+  $("study").classList.add("hidden");
+  $("home").classList.remove("hidden");
+  window.scrollTo(0, 0);
+}
+
+function render(){
+  var d = DECKS[state.deck];
+  var card = currentCard();
+  var cardIdx = state.order[state.pos];
+  var mark = markOf(state.deck, cardIdx);
+
+  $("deckTitle").innerHTML = esc(d.jp) + '<span class="en">' + esc(d.en) + '</span>';
+  $("pos").textContent = (state.pos + 1) + " / " + d.cards.length;
+
+  var known = 0, still = 0;
+  d.cards.forEach(function(_, idx){
+    var m = markOf(state.deck, idx);
+    if (m === "know") known++;
+    if (m === "still") still++;
+  });
+  $("progressBar").style.width = (known / d.cards.length * 100) + "%";
+  $("progressLabel").innerHTML =
+    "おぼえた <b>" + known + "</b> / " + d.cards.length +
+    (still ? "　・　まだ " + still : "");
+  $("doneBox").classList.toggle("hidden", known !== d.cards.length);
+
+  var badge = mark === "know" ? '<span class="badge">✓ おぼえた</span>'
+            : mark === "still" ? '<span class="badge still">まだ</span>' : "";
+
+  $("frontFace").innerHTML =
+    badge +
+    '<span class="tag">English</span>' +
+    (card.emoji ? '<span class="emoji-big" aria-hidden="true">' + card.emoji + '</span>' : "") +
+    '<span class="en-big' + (card.emoji ? " with-emoji" : "") + '">' + esc(card.en) + '</span>' +
+    (card.hint ? '<span class="hint">(' + esc(card.hint) + ')</span>' : "") +
+    '<span class="tap">タップして こたえを みる　Tap for the answer</span>';
+
+  $("backFace").innerHTML =
+    badge +
+    '<span class="tag">にほんご</span>' +
+    '<span class="jp-big">' + (card.jpHtml || esc(card.jp)) + '</span>' +
+    '<span class="romaji">' + esc(card.romaji) + '</span>' +
+    '<span class="en-small">' + esc(card.en) + (card.hint ? " (" + esc(card.hint) + ")" : "") + '</span>';
+
+  $("card").classList.toggle("flipped", state.flipped);
+  $("prevBtn").disabled = state.pos === 0;
+  $("nextBtn").disabled = state.pos === d.cards.length - 1;
+  $("knowBtn").classList.toggle("on", mark === "know");
+  $("stillBtn").classList.toggle("on", mark === "still");
+
+  renderList();
+}
+
+function renderList(){
+  var d = DECKS[state.deck];
+  var html = "";
+  state.order.forEach(function(cardIdx, pos){
+    var c = d.cards[cardIdx];
+    var m = markOf(state.deck, cardIdx);
+    html += '<button class="item' + (pos === state.pos ? " now" : "") + '" type="button" data-pos="' + pos + '">'
+      + '<span class="num">' + (pos + 1) + '</span>'
+      + '<span class="txt"><span class="e">' + (c.emoji ? c.emoji + " " : "") + esc(c.en) + '</span><br>'
+      + '<span class="j">' + (c.jpHtml || esc(c.jp)) + '　' + esc(c.romaji) + '</span></span>'
+      + '<span class="mark">' + (m === "know" ? "✅" : m === "still" ? "🔁" : "") + '</span>'
+      + '</button>';
+  });
+  $("list").innerHTML = html;
+  var items = $("list").querySelectorAll("[data-pos]");
+  for (var i = 0; i < items.length; i++){
+    items[i].addEventListener("click", function(){
+      state.pos = parseInt(this.getAttribute("data-pos"), 10);
+      state.flipped = false;
+      stopSpeech();
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+}
+
+function move(delta){
+  var n = DECKS[state.deck].cards.length;
+  var next = state.pos + delta;
+  if (next < 0 || next >= n) return;
+  state.pos = next;
+  state.flipped = false;
+  stopSpeech();
+  render();
+}
+
+function setMark(mark){
+  var cardIdx = state.order[state.pos];
+  var key = state.deck + ":" + cardIdx;
+  if (state.marks[key] === mark) delete state.marks[key];
+  else state.marks[key] = mark;
+  render();
+  // marking moves on to the next card, if there is one
+  if (state.marks[key] && state.pos < DECKS[state.deck].cards.length - 1){
+    setTimeout(function(){ move(1); }, 350);
+  }
+}
+
+function shuffle(){
+  var a = state.order.slice();
+  for (var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  state.order = a;
+  state.pos = 0;
+  state.flipped = false;
+  stopSpeech();
+  render();
+}
+
+function resetDeck(){
+  var d = DECKS[state.deck];
+  d.cards.forEach(function(_, idx){ delete state.marks[state.deck + ":" + idx]; });
+  state.order = d.cards.map(function(_, idx){ return idx; });
+  state.pos = 0;
+  state.flipped = false;
+  stopSpeech();
+  render();
+}
+
+/* ----- Speech ----- */
+function stopSpeech(){
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+}
+function speak(){
+  if (!("speechSynthesis" in window)) return;
+  stopSpeech();
+  var u = new SpeechSynthesisUtterance(currentCard().jp.replace(/？/g, ""));
+  u.lang = "ja-JP";
+  u.rate = 0.85;
+  var voices = window.speechSynthesis.getVoices();
+  for (var i = 0; i < voices.length; i++){
+    if (voices[i].lang && voices[i].lang.toLowerCase().indexOf("ja") === 0){
+      u.voice = voices[i];
+      break;
+    }
+  }
+  window.speechSynthesis.speak(u);
+}
+if ("speechSynthesis" in window){
+  window.speechSynthesis.getVoices();
+  window.speechSynthesis.onvoiceschanged = function(){ window.speechSynthesis.getVoices(); };
+}
+
+/* ----- Wire up ----- */
+$("backBtn").addEventListener("click", goHome);
+$("card").addEventListener("click", function(){
+  state.flipped = !state.flipped;
+  $("card").classList.toggle("flipped", state.flipped);
+});
+$("flipBtn").addEventListener("click", function(){
+  state.flipped = !state.flipped;
+  $("card").classList.toggle("flipped", state.flipped);
+});
+$("prevBtn").addEventListener("click", function(){ move(-1); });
+$("nextBtn").addEventListener("click", function(){ move(1); });
+$("listenBtn").addEventListener("click", speak);
+$("knowBtn").addEventListener("click", function(){ setMark("know"); });
+$("stillBtn").addEventListener("click", function(){ setMark("still"); });
+$("shuffleBtn").addEventListener("click", shuffle);
+$("resetBtn").addEventListener("click", resetDeck);
+document.addEventListener("keydown", function(e){
+  if ($("study").classList.contains("hidden")) return;
+  if (e.key === "ArrowLeft") move(-1);
+  else if (e.key === "ArrowRight") move(1);
+  else if (e.key === " "){ e.preventDefault(); $("flipBtn").click(); }
+});
+
+renderHome();
+</script>
+</body>
+</html>
