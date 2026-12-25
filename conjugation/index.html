@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>めいし・どうし の へんか ひょう</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: #ffffff;
+        color: #1c2430;
+        font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      .wrap { max-width: 1280px; margin: 0 auto; padding: 28px clamp(6px, 2vw, 22px) 44px; }
+
+      header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 22px; margin-bottom: 6px; }
+      h1 { margin: 0; font-size: clamp(30px, 5vw, 52px); font-weight: 900; letter-spacing: .01em; line-height: 1.15; }
+      h1 .romaji { font-family: "Nunito", sans-serif; color: #0e7c86; }
+      h1 .eq { color: #8a94a6; font-weight: 500; }
+      h1 .en { font-family: "Nunito", sans-serif; }
+      .sub { margin: 0 0 18px; font-size: clamp(17px, 2.6vw, 26px); font-weight: 700; }
+      .sub .hl { background: #bfeef2; border-radius: 6px; padding: 1px 10px; font-family: "Nunito", sans-serif; }
+      .sub .jp { color: #44506a; font-weight: 500; }
+
+      .legend { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 0 0 14px; font-size: clamp(13px, 2.2vw, 16px); color: #44506a; }
+      .legend b { color: #1c2430; }
+      .legend .sw { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-right: 6px; }
+      .sw-now { background: #0e7c86; }
+      .sw-past { background: #d97706; }
+
+      /* The whole table always fits the screen width — no sideways scrolling.
+         Font sizes scale with the table's own width (cqw), so the chart just
+         shrinks proportionally on smaller screens. */
+      .scroll { overflow: hidden; border: 2px solid #1c2430; border-radius: 14px; container-type: inline-size; }
+      table { border-collapse: separate; border-spacing: 0; width: 100%; table-layout: fixed; }
+      th, td {
+        border-right: 1px solid #c9d2e0;
+        border-bottom: 1px solid #c9d2e0;
+        padding: clamp(4px, .9cqw, 11px) clamp(2px, .8cqw, 10px);
+        vertical-align: middle;
+        text-align: left;
+        overflow-wrap: anywhere;
+      }
+      th:last-child, td:last-child { border-right: none; }
+      tbody tr:last-child td { border-bottom: none; }
+
+      thead th { background: #eef2f8; font-size: clamp(9px, 1.5cqw, 18px); line-height: 1.3; }
+      thead .r { display: block; font-family: "Nunito", sans-serif; font-size: clamp(8px, 1.2cqw, 15px); font-weight: 700; color: #5b6a85; }
+      thead .group-now { background: #0e7c86; color: #fff; text-align: center; font-size: clamp(12px, 1.9cqw, 23px); }
+      thead .group-past { background: #d97706; color: #fff; text-align: center; font-size: clamp(12px, 1.9cqw, 23px); }
+      thead .group-now .r, thead .group-past .r { color: rgba(255,255,255,.85); }
+      thead .pos, thead .neg { text-align: center; }
+      thead .pos .r, thead .neg .r { font-size: clamp(8px, 1.05cqw, 13px); }
+      thead .pos { background: #e0f4f5; }
+      thead .neg { background: #fdeeda; }
+      .mark { font-family: "Nunito", sans-serif; font-weight: 800; }
+      .pos .mark { color: #0e7c86; }
+      .neg .mark { color: #b45309; }
+
+      tbody td { font-size: clamp(11px, 1.95cqw, 24px); font-weight: 700; line-height: 1.3; }
+      tbody tr:nth-child(even) td { background: #f7f9fc; }
+      td.noun { font-size: clamp(11px, 2.2cqw, 26px); font-weight: 900; background: #fff; }
+      tbody tr:nth-child(even) td.noun { background: #f7f9fc; }
+      td.kanji { font-size: clamp(10px, 1.95cqw, 24px); }
+      td.kanji.empty { color: #b6c0d2; font-weight: 400; text-align: center; }
+      td.eng, td.roma { font-family: "Nunito", sans-serif; font-size: clamp(9px, 1.65cqw, 20px); }
+      td.roma { color: #44506a; }
+
+      td.form .polite { font-size: clamp(10px, 1.8cqw, 22px); font-weight: 900; }
+      td.form .r { display: block; font-family: "Nunito", sans-serif; font-size: clamp(8px, 1.3cqw, 16px); font-weight: 700; color: #5b6a85; margin-top: 1px; }
+      td.form .casual { display: block; margin-top: clamp(4px, .75cqw, 9px); padding-top: clamp(4px, .65cqw, 8px); border-top: 2px dashed #c9d2e0; font-size: clamp(9px, 1.55cqw, 19px); font-weight: 700; color: #6b3f12; }
+      td.form .casual .r { font-size: clamp(8px, 1.15cqw, 14px); color: #97795a; }
+
+      .section-head { margin-top: clamp(36px, 6vw, 56px); }
+      .section-head h2 { margin: 0; font-size: clamp(26px, 4.4vw, 46px); font-weight: 900; letter-spacing: .01em; line-height: 1.2; }
+      .section-head h2 .romaji { font-family: "Nunito", sans-serif; color: #0e7c86; }
+      .section-head h2 .eq { color: #8a94a6; font-weight: 500; }
+      .section-head h2 .en { font-family: "Nunito", sans-serif; }
+      .section-sub { margin: 8px 0 16px; font-size: clamp(17px, 2.6vw, 26px); font-weight: 700; }
+      .section-sub .hl { background: #bfeef2; border-radius: 6px; padding: 1px 10px; font-family: "Nunito", sans-serif; }
+      .section-sub .en { font-family: "Nunito", sans-serif; }
+      .section-sub .eq { color: #8a94a6; font-weight: 500; }
+
+      /* How-to box above the verb table */
+      .howto { border: 2px solid #1c2430; border-radius: 14px; padding: clamp(16px, 3vw, 28px); margin: 0 0 20px; background: #fbfdfe; }
+      .howto h3 { margin: 0 0 16px; font-size: clamp(22px, 3.6vw, 34px); font-weight: 900; font-family: "Nunito", "Noto Sans JP", sans-serif; }
+      .howto h3 .jp { font-family: "Noto Sans JP", sans-serif; }
+      .howto h3 .r { color: #0e7c86; font-size: .72em; }
+      .patterns { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+      .pattern { border-radius: 12px; padding: clamp(14px, 2.4vw, 22px); }
+      .pattern-a { background: #e0f4f5; }
+      .pattern-b { background: #fdeeda; }
+      .pattern-label { margin: 0 0 10px; font-family: "Nunito", sans-serif; font-weight: 800; font-size: clamp(15px, 2.2vw, 19px); letter-spacing: .04em; text-transform: uppercase; }
+      .pattern-a .pattern-label { color: #0e7c86; }
+      .pattern-b .pattern-label { color: #b45309; }
+      .formula { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; }
+      .chip { display: inline-flex; flex-direction: column; align-items: center; border-radius: 10px; padding: 6px 14px 5px; font-size: clamp(20px, 3.2vw, 28px); font-weight: 900; line-height: 1.15; background: #fff; }
+      .chip small { font-family: "Nunito", sans-serif; font-size: 12px; font-weight: 700; color: #5b6a85; }
+      .chip-noun { box-shadow: inset 0 0 0 2px #0e7c86; color: #0b5f67; }
+      .chip-wo { box-shadow: inset 0 0 0 2px #d97706; color: #b45309; }
+      .chip-verb { box-shadow: inset 0 0 0 2px #1c2430; }
+      .plus { font-family: "Nunito", sans-serif; font-size: 22px; font-weight: 800; color: #8a94a6; }
+      .pattern-desc { margin: 0 0 12px; font-size: clamp(15px, 2.2vw, 18px); line-height: 1.45; color: #33405a; }
+      .pattern ul { margin: 0; padding: 0; list-style: none; }
+      .pattern li { font-size: clamp(17px, 2.6vw, 22px); font-weight: 700; line-height: 1.35; padding: 7px 0; border-top: 1px dashed rgba(28,36,48,.18); }
+      .pattern li:first-child { border-top: none; padding-top: 0; }
+      .pattern li .r { font-family: "Nunito", sans-serif; font-weight: 700; color: #5b6a85; font-size: .78em; }
+      .pattern li .en { font-family: "Nunito", sans-serif; font-weight: 600; color: #33405a; font-size: .85em; }
+      .warn { margin: 12px 0 0; background: #fff; border-radius: 10px; padding: 12px 14px; font-size: clamp(15px, 2.2vw, 18px); line-height: 1.5; }
+      .warn .ng { color: #b3261e; font-weight: 900; }
+      .warn .ok { color: #0b5f67; font-weight: 900; }
+      .warn .r { font-family: "Nunito", sans-serif; font-weight: 700; color: #5b6a85; font-size: .85em; }
+      .warn .note { display: block; margin-top: 4px; font-family: "Nunito", sans-serif; color: #33405a; font-size: .92em; }
+      .examples { margin-top: 20px; }
+      .examples h4 { margin: 0 0 8px; font-size: clamp(18px, 2.8vw, 24px); font-weight: 900; font-family: "Nunito", "Noto Sans JP", sans-serif; }
+      .examples h4 .r { color: #5b6a85; font-size: .75em; font-weight: 700; }
+      .examples ul { margin: 0; padding: 0; list-style: none; }
+      .examples li { padding: 10px 0; border-top: 1px dashed #c9d2e0; }
+      .examples li:first-child { border-top: none; }
+      .ex-jp { margin: 0; font-size: clamp(20px, 3.4vw, 30px); font-weight: 700; line-height: 1.4; }
+      .ex-jp .c-noun { background: #bfeef2; border-radius: 6px; padding: 0 6px; }
+      .ex-jp .c-wo { background: #fbd9a8; border-radius: 6px; padding: 0 6px; }
+      .ex-jp .c-verb { box-shadow: inset 0 -4px 0 #0e7c86; }
+      .ex-jp .c-verb-alt { box-shadow: inset 0 -4px 0 #b3261e; }
+      .ex-r { margin: 2px 0 0; font-family: "Nunito", sans-serif; font-size: clamp(14px, 2.2vw, 18px); font-weight: 700; color: #5b6a85; }
+      .ex-en { margin: 0; font-family: "Nunito", sans-serif; font-size: clamp(15px, 2.3vw, 19px); color: #33405a; }
+      .point { margin: 16px 0 0; background: #eef2f8; border-radius: 10px; padding: 14px 16px; font-family: "Nunito", "Noto Sans JP", sans-serif; font-size: clamp(15px, 2.3vw, 19px); line-height: 1.55; }
+      .point b { color: #0b5f67; }
+      .point .jp-ex { font-family: "Noto Sans JP", sans-serif; font-weight: 700; white-space: nowrap; }
+
+      @media (max-width: 720px) {
+        .wrap { padding-top: 20px; padding-bottom: 36px; }
+        .patterns { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <header>
+        <h1>『めいし』<span class="romaji">meishi</span> <span class="eq">=</span> <span class="en">Noun</span></h1>
+      </header>
+      <p class="sub"><span class="hl">tatoeba</span> = for example <span class="jp">（たとえば）</span></p>
+
+      <p class="legend">
+        <span><span class="sw sw-now"></span><b>いま／しょうらい</b> now / future</span>
+        <span><span class="sw sw-past"></span><b>かこ</b> past</span>
+        <span>うえ ＝ <b>ていねい</b> polite　／　した ＝ <b>カジュアル</b> casual</span>
+      </p>
+
+      <div class="scroll">
+        <table>
+          <colgroup><col style="width:12.5%"><col style="width:9%"><col style="width:10%"><col style="width:9.5%"><col style="width:9%"><col style="width:16%"><col style="width:10%"><col style="width:24%"></colgroup>
+          <thead>
+            <tr>
+              <th colspan="4">めいし<span class="r">meishi — noun</span></th>
+              <th colspan="2" class="group-now">いま／<wbr>しょうらい<span class="r">ima / shōrai — now / future</span></th>
+              <th colspan="2" class="group-past">かこ<span class="r">kako — past</span></th>
+            </tr>
+            <tr>
+              <th>ひらがな<span class="r">hiragana</span></th>
+              <th>かんじ<span class="r">kanji</span></th>
+              <th>English</th>
+              <th>Romaji</th>
+              <th class="pos"><span class="mark">＋</span>こうてい<span class="r">kōtei — positive</span></th>
+              <th class="neg"><span class="mark">−</span>ひてい<span class="r">hitei — negative</span></th>
+              <th class="pos"><span class="mark">＋</span>こうてい<span class="r">kōtei — positive</span></th>
+              <th class="neg"><span class="mark">−</span>ひてい<span class="r">hitei — negative</span></th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+
+      <div class="section-head">
+        <h2>『どうし』<span class="romaji">dōshi</span> <span class="eq">=</span> <span class="en">Verb</span></h2>
+      </div>
+      <p class="section-sub">「する」<span class="hl">suru</span> <span class="eq">=</span> <span class="en">to do</span></p>
+
+      <section class="howto" aria-label="How to use suru">
+        <h3>How to use <span class="jp">「する」</span> <span class="r">suru</span></h3>
+        <div class="patterns">
+          <div class="pattern pattern-a">
+            <p class="pattern-label">Pattern A</p>
+            <p class="formula">
+              <span class="chip chip-noun">めいし<small>meishi · noun</small></span>
+              <span class="plus">+</span>
+              <span class="chip chip-verb">する<small>suru</small></span>
+            </p>
+            <p class="pattern-desc">One verb together — the noun and する work as a single verb.</p>
+            <ul>
+              <li>べんきょうする <span class="r">(benkyō suru)</span> <span class="en">= to study</span></li>
+              <li>りょうりする <span class="r">(ryōri suru)</span> <span class="en">= to cook</span></li>
+              <li>さんぽする <span class="r">(sanpo suru)</span> <span class="en">= to take a walk</span></li>
+              <li>でんわする <span class="r">(denwa suru)</span> <span class="en">= to call</span></li>
+            </ul>
+          </div>
+          <div class="pattern pattern-b">
+            <p class="pattern-label">Pattern B</p>
+            <p class="formula">
+              <span class="chip chip-noun">めいし<small>meishi · noun</small></span>
+              <span class="plus">+</span>
+              <span class="chip chip-wo">を<small>o</small></span>
+              <span class="plus">+</span>
+              <span class="chip chip-verb">する<small>suru</small></span>
+            </p>
+            <p class="pattern-desc">The noun is the object — を marks what you do.</p>
+            <ul>
+              <li>べんきょうを する <span class="r">(benkyō o suru)</span> <span class="en">= to study</span></li>
+              <li>りょうりを する <span class="r">(ryōri o suru)</span> <span class="en">= to cook</span></li>
+              <li>さんぽを する <span class="r">(sanpo o suru)</span> <span class="en">= to take a walk</span></li>
+              <li>でんわを する <span class="r">(denwa o suru)</span> <span class="en">= to call</span></li>
+            </ul>
+            <p class="warn">
+              <span class="ok">でんわを かける</span>
+              <span class="r">(denwa o kakeru)</span> も同じ意味でよく使います。
+              <span class="note">All three are OK: でんわする / でんわを する / でんわを かける</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="examples">
+          <h4>Examples <span class="r">れいぶん reibun</span></h4>
+          <ul>
+            <li>
+              <p class="ex-jp">わたしは <span class="c-noun">べんきょう</span><span class="c-wo">を</span> <span class="c-verb">します</span>。</p>
+              <p class="ex-r">Watashi wa benkyō o shimasu.</p>
+              <p class="ex-en">= I study.</p>
+            </li>
+            <li>
+              <p class="ex-jp">きのう、<span class="c-noun">りょうり</span><span class="c-wo">を</span> <span class="c-verb">しました</span>。</p>
+              <p class="ex-r">Kinō, ryōri o shimashita.</p>
+              <p class="ex-en">= I cooked yesterday.</p>
+            </li>
+            <li>
+              <p class="ex-jp">まいにち <span class="c-noun">さんぽ</span><span class="c-wo">を</span> <span class="c-verb">します</span>。</p>
+              <p class="ex-r">Mainichi sanpo o shimasu.</p>
+              <p class="ex-en">= I take a walk every day.</p>
+            </li>
+            <li>
+              <p class="ex-jp">ともだちに <span class="c-noun">でんわ</span><span class="c-wo">を</span> <span class="c-verb-alt">かけます</span>。</p>
+              <p class="ex-r">Tomodachi ni denwa o kakemasu.</p>
+              <p class="ex-en">= I call my friend.</p>
+            </li>
+          </ul>
+        </div>
+
+        <p class="point"><b>Point:</b> Pattern A and B mean almost the same. In Pattern B, を marks the noun as the object, so you can put other words between: <span class="jp-ex">べんきょうを たくさん します</span> (benkyō o takusan shimasu) = I study a lot.</p>
+      </section>
+
+      <div class="scroll">
+        <table>
+          <colgroup><col style="width:14.5%"><col style="width:10.5%"><col style="width:10%"><col style="width:11%"><col style="width:13.5%"><col style="width:13.5%"><col style="width:13.5%"><col style="width:13.5%"></colgroup>
+          <thead>
+            <tr>
+              <th colspan="4">どうし<span class="r">dōshi — verb</span></th>
+              <th colspan="2" class="group-now">いま／<wbr>しょうらい<span class="r">ima / shōrai — now / future</span></th>
+              <th colspan="2" class="group-past">かこ<span class="r">kako — past</span></th>
+            </tr>
+            <tr>
+              <th>ひらがな<span class="r">hiragana</span></th>
+              <th>かんじ<span class="r">kanji</span></th>
+              <th>English</th>
+              <th>Romaji</th>
+              <th class="pos"><span class="mark">＋</span>こうてい<span class="r">kōtei — positive</span></th>
+              <th class="neg"><span class="mark">−</span>ひてい<span class="r">hitei — negative</span></th>
+              <th class="pos"><span class="mark">＋</span>こうてい<span class="r">kōtei — positive</span></th>
+              <th class="neg"><span class="mark">−</span>ひてい<span class="r">hitei — negative</span></th>
+            </tr>
+          </thead>
+          <tbody id="verb-rows"></tbody>
+        </table>
+      </div>
+    </main>
+
+    <script>
+      var nouns = [
+        { kana: "にほん", kanji: "日本", en: "Japan", romaji: "Nihon" },
+        { kana: "はな", kanji: "花", en: "Flower", romaji: "Hana" },
+        { kana: "リンゴ", kanji: "", en: "Apple", romaji: "Ringo" },
+        { kana: "せんせい", kanji: "先生", en: "Teacher", romaji: "Sensei" },
+        { kana: "にほんじん", kanji: "日本人", en: "Japanese", romaji: "Nihonjin" }
+      ];
+      // [polite, polite romaji, casual, casual romaji] — same for every noun.
+      // <wbr> marks a tidy place to wrap on narrow screens.
+      var forms = [
+        ["です", "desu", "だ", "da"],
+        ["では<wbr>ありません", "dewa arimasen", "じゃ ない", "jya nai"],
+        ["でした", "deshita", "だった", "datta"],
+        ["ではありません<wbr>でした", "dewa arimasen deshita", "じゃ なかった", "jya nakatta"]
+      ];
+
+      var tbody = document.getElementById("rows");
+      nouns.forEach(function (n) {
+        var tr = document.createElement("tr");
+        var cells = [
+          '<td class="noun">' + n.kana + "</td>",
+          n.kanji
+            ? '<td class="kanji">' + n.kanji + "</td>"
+            : '<td class="kanji empty">—</td>',
+          '<td class="eng">' + n.en + "</td>",
+          '<td class="roma">' + n.romaji + "</td>"
+        ];
+        forms.forEach(function (f) {
+          cells.push(
+            '<td class="form"><span class="polite">' + f[0] + '</span>' +
+            '<span class="r">' + f[1] + "</span>" +
+            '<span class="casual">' + f[2] +
+            '<span class="r">' + f[3] + "</span></span></td>"
+          );
+        });
+        tr.innerHTML = cells.join("");
+        tbody.appendChild(tr);
+      });
+
+      // Verb 「する」 — prefix is the noun part of noun + する compounds.
+      var verbs = [
+        { kana: "する", kanji: "", en: "to do", romaji: "suru", prefixKana: "", prefixRomaji: "" },
+        { kana: "べんきょう<wbr>する", kanji: "勉強する", en: "to study", romaji: "benkyō suru", prefixKana: "べんきょう", prefixRomaji: "benkyō" },
+        { kana: "りょうり<wbr>する", kanji: "料理する", en: "to cook", romaji: "ryōri suru", prefixKana: "りょうり", prefixRomaji: "ryōri" },
+        { kana: "さんぽ<wbr>する", kanji: "散歩する", en: "to take a walk", romaji: "sanpo suru", prefixKana: "さんぽ", prefixRomaji: "sanpo" },
+        { kana: "でんわ<wbr>する", kanji: "電話する", en: "to call (phone)", romaji: "denwa suru", prefixKana: "でんわ", prefixRomaji: "denwa" }
+      ];
+      var verbForms = [
+        ["します", "shimasu", "する", "suru"],
+        ["しません", "shimasen", "しない", "shinai"],
+        ["しました", "shimashita", "した", "shita"],
+        ["しません<wbr>でした", "shimasen deshita", "しなかった", "shinakatta"]
+      ];
+
+      function withPrefix(prefixKana, prefixRomaji, kana, romaji) {
+        return [
+          prefixKana ? prefixKana + "<wbr>" + kana : kana,
+          prefixRomaji ? prefixRomaji + " " + romaji : romaji
+        ];
+      }
+
+      var verbTbody = document.getElementById("verb-rows");
+      verbs.forEach(function (v) {
+        var tr = document.createElement("tr");
+        var cells = [
+          '<td class="noun">' + v.kana + "</td>",
+          v.kanji
+            ? '<td class="kanji">' + v.kanji + "</td>"
+            : '<td class="kanji empty">—</td>',
+          '<td class="eng">' + v.en + "</td>",
+          '<td class="roma">' + v.romaji + "</td>"
+        ];
+        verbForms.forEach(function (f) {
+          var polite = withPrefix(v.prefixKana, v.prefixRomaji, f[0], f[1]);
+          var casual = withPrefix(v.prefixKana, v.prefixRomaji, f[2], f[3]);
+          cells.push(
+            '<td class="form"><span class="polite">' + polite[0] + '</span>' +
+            '<span class="r">' + polite[1] + "</span>" +
+            '<span class="casual">' + casual[0] +
+            '<span class="r">' + casual[1] + "</span></span></td>"
+          );
+        });
+        tr.innerHTML = cells.join("");
+        verbTbody.appendChild(tr);
+      });
+    </script>
+  </body>
+</html>
